@@ -79,7 +79,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                                name:NSLocale.currentLocaleDidChangeNotification,object:nil)
         updateMenus()
         model.begin()
-        if CommandLine.arguments.contains("--show") {
+        if ProcessInfo.processInfo.environment["CHISEL_MENU_UPDATED"] == Updates.installed {
+            model.didUpdate()
+        } else if CommandLine.arguments.contains("--show") {
             DispatchQueue.main.asyncAfter(deadline:.now()+0.65){ [weak self] in self?.toggle() }
         }
     }
@@ -114,6 +116,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return true
     }
     func show(_ screen: Screen) {
+        if model.updating {
+            guard case .settings = screen else { return }
+        }
         panel.performClose(nil)
         window?.close()
         model.error="";model.notice=""
@@ -146,6 +151,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     func windowWillClose(_ notification: Notification) {
         if notification.object as? NSWindow === window { window=nil; currentScreen=nil }
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model.updating ? .terminateCancel : .terminateNow
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

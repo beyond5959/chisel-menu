@@ -80,6 +80,7 @@ import Darwin
         try store.setAppLogin(false); precondition(!store.exists(store.appLogin))
         try testLocalization()
         await testUpdates()
+        try await testInstaller(in:temp.appendingPathComponent("updates"))
         try testServerSetup()
         try testProfiles(temp.appendingPathComponent("profiles"))
         print("PASS: validation, protection, credential storage, create/edit/delete, login policies")

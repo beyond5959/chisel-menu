@@ -224,7 +224,19 @@
 "updates.current" = "Chisel Menu is up to date.";
 "updates.available" = "Version %@ available";
 "updates.notes" = "Release Notes";
-"updates.download" = "Download DMG";
+"updates.install" = "Update Now";
+"updates.hint" = "Only the menu app will restart. Your tunnels will stay connected.";
+"updates.notReady" = "The installer or its checksum is unavailable. Check again later.";
+"updates.downloading" = "Downloading the update…";
+"updates.verifying" = "Verifying the installer…";
+"updates.restarting" = "Installing and reopening Chisel Menu…";
+"updates.updated" = "Updated to version %@.";
+"updates.downloadFailed" = "Couldn’t download the installer or its checksum. Try again later.";
+"updates.invalid" = "The update failed verification. Check for updates again.";
+"updates.incompatible" = "This update requires Apple Silicon and a compatible version of macOS.";
+"updates.location" = "Can’t replace this copy. Check available space and write access, or install manually from Release Notes.";
+"updates.launchFailed" = "The new version couldn’t start. The previous version has been restored.";
+"updates.recovery" = "Couldn’t restore the previous version automatically. The backup is at %@.";
 "updates.failed" = "Couldn’t check for updates. Try again later.";
 "updates.releases" = "Open GitHub";
 

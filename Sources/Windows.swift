@@ -250,23 +250,42 @@ struct UpdateSettings: View {
                 }
                 Button(model.updateStatus == .checking ? L("updates.checking") : L("updates.check")) {
                     model.checkForUpdates()
-                }.disabled(model.updateStatus == .checking)
+                }.disabled(model.updateStatus == .checking || model.updating)
             }
             switch model.updateStatus {
             case .idle, .checking:
                 EmptyView()
+            case .updated:
+                Label(L("updates.updated", Updates.installed),systemImage:"checkmark.circle.fill")
+                    .foregroundStyle(.green)
             case .current:
                 Label(L("updates.current"),systemImage:"checkmark.circle")
                     .foregroundStyle(.secondary)
             case .available(let version, let notes, let installer):
-                HStack {
-                    Text(L("updates.available", version)).fontWeight(.medium)
-                    Spacer()
-                    Link(L("updates.notes"),destination:notes)
-                    if let installer {
-                        Link(L("updates.download"),destination:installer).buttonStyle(.borderedProminent)
+                VStack(alignment:.leading,spacing:8) {
+                    HStack {
+                        Text(L("updates.available", version)).fontWeight(.medium)
+                        Spacer()
+                        Link(L("updates.notes"),destination:notes)
+                        if installer != nil && !model.updating {
+                            Button(L("updates.install")) { model.installUpdate() }
+                                .buttonStyle(.borderedProminent).disabled(!model.pending.isEmpty)
+                        }
                     }
-                }
+                    if let phase = model.installPhase {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                            Text(L("updates." + phase.rawValue))
+                        }
+                    }
+                    if let failure = model.installError {
+                        Label(failure.message,systemImage:"exclamationmark.triangle")
+                            .foregroundStyle(.red).textSelection(.enabled)
+                    } else {
+                        Text(L(installer == nil ? "updates.notReady" : "updates.hint"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }.fixedSize(horizontal:false,vertical:true)
             case .failed:
                 HStack {
                     Label(L("updates.failed"),systemImage:"exclamationmark.triangle")
@@ -299,7 +318,7 @@ struct Preferences: View {
                     })).disabled(model.pending.contains("startup"))
                     Text(L("settings.independent"))
                         .font(.caption).foregroundStyle(.secondary)
-                }
+                }.disabled(model.updating)
                 UpdateSettings(model:model)
                 Section(L("settings.tunnels")) {
                     ForEach(model.items) { p in
@@ -317,7 +336,7 @@ struct Preferences: View {
                         }
                     }
                     Button(L("action.addMenu")){ model.new() }
-                }
+                }.disabled(model.updating)
             }.formStyle(.grouped)
             Footer(model) {Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)}
         }.frame(minWidth:450,idealWidth:510,minHeight:355,idealHeight:550)

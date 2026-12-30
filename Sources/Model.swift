@@ -44,8 +44,37 @@ final class Model: ObservableObject {
     @Published var error = ""
     @Published private(set) var updateStatus: UpdateStatus = .idle
 
+    @Published private(set) var installPhase: InstallPhase?
+    @Published private(set) var installError: InstallFailure?
+    var updating: Bool { installPhase != nil }
+
+    func didUpdate() {
+        updateStatus = .updated
+        settings()
+    }
+
+    @MainActor func installUpdate() {
+        guard !updating, pending.isEmpty,
+              case .available(let version, _, let url?) = updateStatus else { return }
+        installError = nil
+        installPhase = .downloading
+        Task {
+            do {
+                try await UpdateInstaller().install(version:version,from:url) { phase in
+                    self.installPhase = phase
+                }
+                installPhase = nil
+                NSApp.terminate(nil)
+            } catch {
+                installError = error as? InstallFailure ?? .location
+                installPhase = nil
+            }
+        }
+    }
+
     @MainActor func checkForUpdates() {
-        guard updateStatus != .checking else { return }
+        guard !updating, updateStatus != .checking else { return }
+        installError = nil
         updateStatus = .checking
         Task { updateStatus = await Updates.check() }
     }
@@ -101,7 +130,7 @@ final class Model: ObservableObject {
         message(L("notice.copied", value))
     }
     func perform(_ id: String, close: Bool = false, task: @escaping (Store) throws -> Void) {
-        guard !pending.contains(id) else { return }
+        guard !updating, !pending.contains(id) else { return }
         pending.insert(id)
         error = ""
         queue.async { [self] in
@@ -231,7 +260,7 @@ struct Panel: View {
                 Spacer()
                 Button { model.new() } label:{
                     Label(L("action.add"),systemImage:"plus").padding(.vertical,2)
-                }.buttonStyle(.borderedProminent).controlSize(.regular)
+                }.buttonStyle(.borderedProminent).controlSize(.regular).disabled(model.updating)
             }.padding(.horizontal,17).padding(.top,15).padding(.bottom,13)
             if model.items.count >= 5 {
                 TextField(L("menu.search"),text:$search)
@@ -253,7 +282,7 @@ struct Panel: View {
             } else {
                 ScrollView {
                     VStack(spacing:7) {
-                        ForEach(rows) { item in TunnelRow(model:model,item:item) }
+                        ForEach(rows) { item in TunnelRow(model:model,item:item).disabled(model.updating) }
                     }.padding(.horizontal,13)
                 }
                 .scrollDisabled(rows.count<=5).frame(height:CGFloat(min(rows.count,5)*79-7))
@@ -269,7 +298,7 @@ struct Panel: View {
                     Text(model.notice).font(.caption).lineLimit(1).foregroundStyle(.secondary)
                 }
                 Button {NSApp.terminate(nil)} label:{Image(systemName:"power")}
-                    .help(L("menu.quitHelp")).accessibilityLabel(L("menu.quitLabel"))
+                    .disabled(model.updating).help(L("menu.quitHelp")).accessibilityLabel(L("menu.quitLabel"))
             }.buttonStyle(.plain).foregroundStyle(.secondary).padding(.horizontal,18).frame(height:43)
         }.frame(width:model.language.resolved() == .english ? 448 : 406).fixedSize(horizontal:false,vertical:true)
     }

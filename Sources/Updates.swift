@@ -1,7 +1,7 @@
 import Foundation
 
 enum UpdateStatus: Equatable {
-    case idle, checking, current, failed
+    case idle, checking, current, failed, updated
     case available(version: String, notes: URL, installer: URL?)
 }
 
@@ -21,6 +21,11 @@ enum Updates {
         }
     }
 
+    static func isAssetHost(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host == "release-assets.githubusercontent.com" &&
+            url.port == nil && url.user == nil && url.password == nil
+    }
+
     private static func head(_ url: URL) async throws -> HTTPURLResponse {
         var request = URLRequest(url:url, cachePolicy:.reloadIgnoringLocalCacheData, timeoutInterval:12)
         request.httpMethod = "HEAD"
@@ -31,7 +36,7 @@ enum Updates {
     }
 
     // Treat 1.6 and 1.6.0 as equal, and compare 1.10 numerically against 1.9.
-    private static func components(_ version: String) -> [Int]? {
+    static func components(_ version: String) -> [Int]? {
         let parts = version.split(separator:".", omittingEmptySubsequences:false)
         guard (1...3).contains(parts.count) else { return nil }
         var result = [0, 0, 0]
@@ -40,6 +45,11 @@ enum Updates {
             result[i] = value
         }
         return result
+    }
+
+    static func installerURL(_ version: String, tag: String) -> URL? {
+        guard components(version) != nil, [version, "v"+version, "V"+version].contains(tag) else { return nil }
+        return URL(string:releases + "/download/\(tag)/ChiselMenu-\(version)-macOS-arm64.dmg")
     }
 
     static func check(current: String = installed,
@@ -56,11 +66,59 @@ enum Updates {
               let remote = components(version) else { return .failed }
         guard local.lexicographicallyPrecedes(remote) else { return .current }
 
-        // A release may be published before its Apple Silicon installer is uploaded.
-        let dmg = URL(string:releases + "/download/\(tag)/ChiselMenu-\(version)-macOS-arm64.dmg")!
-        let asset = try? await request(dmg)
-        let ready = asset?.statusCode == 302 &&
-            asset?.value(forHTTPHeaderField:"Location")?.hasPrefix("https://release-assets.githubusercontent.com/") == true
-        return .available(version:version, notes:notes, installer:ready ? dmg : nil)
+        // GitHub can publish the tag before both release assets are ready.
+        guard let dmg = installerURL(version,tag:tag) else { return .failed }
+        for url in [dmg, dmg.appendingPathExtension("sha256")] {
+            guard let asset = try? await request(url), asset.statusCode == 302,
+                  let location = asset.value(forHTTPHeaderField:"Location"),
+                  let redirect = URL(string:location), isAssetHost(redirect) else {
+                return .available(version:version, notes:notes, installer:nil)
+            }
+        }
+        return .available(version:version, notes:notes, installer:dmg)
+    }
+}
+
+extension Updates {
+    // Only follow GitHub's redirect to its HTTPS release asset host.
+    private final class AssetDelegate: NSObject, URLSessionDownloadDelegate {
+        let limit: Int
+        init(limit: Int) { self.limit = limit }
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(request.url.map(Updates.isAssetHost) == true ? request : nil)
+        }
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                        totalBytesExpectedToWrite: Int64) {
+            if totalBytesWritten > limit || totalBytesExpectedToWrite > limit { downloadTask.cancel() }
+        }
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didFinishDownloadingTo location: URL) {}
+    }
+
+    static func download(_ url: URL, limit: Int) async throws -> Data {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.urlCredentialStorage = nil
+        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 120
+        let session = URLSession(configuration:config)
+        defer { session.invalidateAndCancel() }
+        let file: URL, response: URLResponse
+        do {
+            (file,response) = try await session.download(from:url,delegate:AssetDelegate(limit:limit))
+        } catch let error as URLError where [.timedOut,.networkConnectionLost].contains(error.code) {
+            // Restart at the public URL so GitHub can issue a fresh, short-lived redirect.
+            (file,response) = try await session.download(from:url,delegate:AssetDelegate(limit:limit))
+        }
+        defer { try? FileManager.default.removeItem(at:file) }
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              response.url.map(isAssetHost) == true,
+              let size = try file.resourceValues(forKeys:[.fileSizeKey]).fileSize,
+              (1...limit).contains(size) else { throw URLError(.badServerResponse) }
+        return try Data(contentsOf:file)
     }
 }

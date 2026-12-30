@@ -14,7 +14,7 @@ copy_localizations() {
 }
 if [[ "${1-}" == "test" ]]; then
   copy_localizations .build
-  swiftc "${flags[@]}" Sources/Localization.swift Sources/Core.swift Sources/ServerSetup.swift Sources/Updates.swift \
+  swiftc "${flags[@]}" Sources/Localization.swift Sources/Core.swift Sources/ServerSetup.swift Sources/Updates.swift Sources/UpdateInstaller.swift \
     Tests/UpdateTests.swift Tests/LocalizationTests.swift Tests/ServerSetupTests.swift Tests/CoreTests.swift Tests/ProfileTests.swift -o .build/test
   .build/test
   /usr/bin/python3 -B Tests/server_setup.py
