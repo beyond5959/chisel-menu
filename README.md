@@ -1,5 +1,7 @@
 # Chisel Menu
 
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 **English** | [简体中文](./README.zh-CN.md)
 
 Chisel Menu lets you access a remote TCP service through a local address on your Mac. Set up a tunnel once, then connect, disconnect, or copy its address from the macOS menu bar.

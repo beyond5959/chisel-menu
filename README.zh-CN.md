@@ -1,5 +1,7 @@
 # Chisel Menu
 
+[![MIT 许可证](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 [English](./README.md) | **简体中文**
 
 Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地址访问远程 TCP 服务。隧道只需配置一次，之后就能在菜单栏里连接、断开或复制地址。
