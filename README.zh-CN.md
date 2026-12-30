@@ -13,7 +13,7 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 <details>
 <summary>在 Mac 上安装 Chisel Menu</summary>
 
-**[下载 Chisel Menu v1.7 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7/ChiselMenu-1.7-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[下载 Chisel Menu v1.7.1 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.1/ChiselMenu-1.7.1-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **仅支持 Apple Silicon（arm64）**，需要 macOS 14 或更高版本。
 
