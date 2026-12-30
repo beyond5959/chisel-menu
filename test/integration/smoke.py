@@ -303,7 +303,7 @@ def run(container):
             held.bind(("127.0.0.1", 19090))
             held.listen()
             click(rpc, "连接")
-            until(lambda: find(rpc, "无法监听 127.0.0.1:19090/tcp，请检查地址和端口占用情况。"))
+            until(lambda: find(rpc, "无法监听 127.0.0.1:19090/tcp，请检查地址和端口。"))
             assert not job()
             print("Busy port rejected")
         click(rpc, "连接")

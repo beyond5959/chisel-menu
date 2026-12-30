@@ -137,9 +137,9 @@ func (e *editor) view() {
 	a := e.a
 	ui.Row().Style(row, s.Height(50), s.Justify(s.Center)).Children(func() {
 		ui.DynamicOn(func() int { return len(e.rules.Get()) }, func(n int) {
-			w := 288
+			w := 306
 			if a.locale.Peek() == "en" {
-				w = 382
+				w = 394
 			}
 			ui.Column().Style(s.Width(w)).Children(func() {
 				segments(e.tab, a.t("action.editTunnel"), a.t("editor.connection"), a.t("rule.count", n), a.t("editor.advanced")).Choice(1).Style(s.Grow(1.5))
@@ -150,7 +150,9 @@ func (e *editor) view() {
 	ui.DynamicOn(e.tab.Get, func(tab int) {
 		scroll([]func(){e.connection, e.rulesView, e.advanced}[tab])
 	})
-	ui.Show(e.foreground, func() { hint(a.t("rule.foreground")) })
+	ui.Show(e.foreground, func() {
+		ui.Text(a.t("rule.foreground")).Style(small, s.Padding(6, pageInset, 10))
+	})
 	a.footer("action.cancel", func() {
 		ui.Dynamic(func() {
 			key := "action.save"
@@ -177,41 +179,7 @@ func field(label string, x *textField, prompt string) ui.Element {
 
 func (e *editor) connection() {
 	a := e.a
-	section(func() {
-		ui.Text(a.t("editor.serverSection")).Style(medium)
-		ui.Spacer()
-		link(a.t("editor.setup"), terminalIcon).OnClick(e.showSetup)
-	}, func() {
-		field(a.t("editor.name"), e.name, a.t("editor.nameHint"))
-		divider()
-		field(a.t("editor.server"), e.server, "https://tunnel.example.com")
-		divider()
-		field(a.t("editor.pin"), e.pin, a.t("editor.pinHint")).Tooltip(a.t("editor.pinHelp"))
-	}, func() {
-		ui.Dynamic(func() {
-			if r := e.receipt.Get(); r.scope != "" {
-				if r.scope == e.review().Scope {
-					hint(r.message)
-				} else {
-					warning(a.t("setup.changed"))
-				}
-			}
-			if strings.Contains(e.pin.Get(), ":") {
-				hint(a.t("options.legacy"))
-			}
-			if e.pin.Get() == "" && e.unpinned.Get() {
-				warning(a.t("options.pinWarning"))
-			}
-		})
-	})
-	group(func() {
-		plainButton(a.t("rule.count", len(e.rules.Peek()))).Style(s.Height(36), s.Padding(0)).OnClick(func() { e.tab.Set(1) }).Children(func() {
-			icon(arrowsIcon, 16)
-			ui.Text(func() string { return a.t("rule.count", len(e.rules.Get())) })
-			ui.Text(func() string { return e.rules.Get()[0].value().Summary() }).Style(fill, mono, small, s.MaxLines(1), s.TextAlign(s.End))
-			icon(nextIcon, 14)
-		})
-	})
+	ui.Column().Style(s.Gap(10)).Children(e.serverFields)
 	section(heading(a.t("auth.title")), func() {
 		field(a.t("auth.user"), e.user, a.t("auth.userHint")).OnChange(func() { e.removeAuth.Set(false) })
 		divider()
@@ -228,7 +196,7 @@ func (e *editor) connection() {
 				ui.TextInput(e.password).Password(true).Placeholder(a.t(h)).Label(a.t("auth.password")).Style(inputStyle)
 			})
 		})
-		ui.Show(e.dropsAuth, func() { ui.Checkbox(e.removeAuth, a.t("auth.remove")).Style(s.TextColor(s.Palette.Danger)) })
+		ui.Show(e.dropsAuth, func() { ui.Checkbox(e.removeAuth, a.t("auth.remove")).Style(s.TextColor(danger), s.MarginY(8)) })
 	}, func() { hint(a.t("auth.help")) })
 	ui.Show(func() bool { return !e.foreground() }, func() {
 		group(func() {
@@ -241,13 +209,59 @@ func (e *editor) connection() {
 				ui.Dynamic(func() {
 					if t, ok := a.current(e.id); ok && t.Status.Loaded {
 						if e.review().Reconnect {
-							warning(a.t("editor.reconnect"))
+							ui.Text(a.t("editor.reconnect")).Style(small, s.TextColor(caution), s.PaddingBottom(8))
 						} else {
-							hint(a.t("editor.unchanged"))
+							ui.Text(a.t("editor.unchanged")).Style(small, s.PaddingBottom(8))
 						}
 					}
 				})
 			}
+		})
+	})
+}
+
+func (e *editor) serverFields() {
+	a := e.a
+	section(func() {
+		ui.Text(a.t("editor.serverSection")).Style(medium)
+		ui.Spacer()
+		link(a.t("editor.setup"), terminalIcon).OnClick(e.showSetup)
+	}, func() {
+		field(a.t("editor.name"), e.name, a.t("editor.nameHint"))
+		divider()
+		field(a.t("editor.server"), e.server, "https://tunnel.example.com")
+		divider()
+		field(a.t("editor.pin"), e.pin, a.t("editor.pinHint")).Tooltip(a.t("editor.pinHelp"))
+	}, nil)
+	ui.Dynamic(func() {
+		r, pin := e.receipt.Get(), e.pin.Get()
+		legacy := strings.Contains(pin, ":")
+		unpinned := pin == "" && e.unpinned.Get()
+		if r.scope == "" && !legacy && !unpinned {
+			return
+		}
+		ui.Column().Style(s.PaddingX(groupInset), s.Gap(4)).Children(func() {
+			if r.scope != "" {
+				if r.scope == e.review().Scope {
+					hint(r.message)
+				} else {
+					warning(a.t("setup.changed"))
+				}
+			}
+			if legacy {
+				hint(a.t("options.legacy"))
+			}
+			if unpinned {
+				warning(a.t("options.pinWarning"))
+			}
+		})
+	})
+	group(func() {
+		plainButton(a.t("rule.count", len(e.rules.Peek()))).Style(s.Height(36), s.Padding(0)).OnClick(func() { e.tab.Set(1) }).Children(func() {
+			icon(arrowsIcon, 15).Color(secondary)
+			ui.Text(func() string { return a.t("rule.count", len(e.rules.Get())) })
+			ui.Text(func() string { return e.rules.Get()[0].value().Summary() }).Style(fill, mono, small, s.MaxLines(1), s.TextAlign(s.End))
+			icon(nextIcon, 11).Color(secondary)
 		})
 	})
 }
@@ -287,7 +301,7 @@ func (e *editor) rulesView() {
 					ui.ButtonBase().Label(summary).Style(row, fill, s.Height(34), s.Justify(s.Start)).OnClick(func() { e.selected.Set(i) }).Children(func() {
 						ui.Show(func() bool { return e.selected.Get() == i }, func() {
 							ui.Box().Style(s.Background(s.Palette.Accent), s.Width(14), s.Height(14), s.Radius(7), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-								icon(tickIcon, 12).Style(s.TextColor(s.Palette.AccentText))
+								icon(tickIcon, 9).Color(s.Palette.AccentText)
 							})
 						}, func() {
 							ui.Box().Style(s.Width(14), s.Height(14), s.Radius(7), s.BorderWidth(1), s.BorderColor(s.Palette.TextMuted))
@@ -374,7 +388,7 @@ func (f *ruleFields) view(a *app) {
 						}
 						field(a.t("rule.listenPort"), f.local, prompt)
 					}, func() {
-						line(a.t("rule.listenPort"), func() { ui.Text(f.port).Style(s.TextAlign(s.End), s.Padding(0, 5), s.TextColor(s.Palette.TextMuted)) })
+						line(a.t("rule.listenPort"), func() { ui.Text(f.port).Style(s.TextAlign(s.End), s.TextColor(secondary)) })
 					})
 				}
 			})
@@ -408,7 +422,7 @@ func (e *editor) advanced() {
 		divider()
 		ui.Column().Style(s.Gap(7), s.Padding(8, 0)).Children(func() {
 			ui.Text(a.t("options.headers"))
-			ui.TextArea(e.headers).Label(a.t("options.headers")).Style(mono, s.Height(66))
+			ui.TextArea(e.headers).Label(a.t("options.headers")).Style(mono, s.Height(78), s.MinHeight(0), s.Radius(8), s.BorderColor(hairline), s.Background(fieldFill), s.Focused(s.BorderColor(s.Palette.Accent)))
 		})
 	}, func() { hint(a.t("options.httpHelp")) })
 	section(heading(a.t("options.identity")), func() {
@@ -437,7 +451,8 @@ func (e *editor) advanced() {
 				})
 			})
 		}
-		divider()
+	}, nil)
+	section(nil, func() {
 		switchRow(a.t("options.skipVerify"), e.skip)
 		divider()
 		switchRow(a.t("options.unpinned"), e.unpinned)
@@ -461,7 +476,7 @@ func (e *editor) advanced() {
 		divider()
 		disclosure(a.t("options.tuning"), e.tuning, nil)
 		ui.Show(e.tuning.Get, func() {
-			hint(a.t("options.tuningHelp"))
+			ui.Text(a.t("options.tuningHelp")).Style(small, s.PaddingBottom(8))
 			for _, v := range tunnel.Variables {
 				k := "CHISEL_" + v.Key
 				prompt := v.Hint

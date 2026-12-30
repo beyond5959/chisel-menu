@@ -10,7 +10,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-const panelWidth = 406
+const (
+	panelWidth     = 406
+	panelInset     = 13
+	panelRowHeight = 72
+	panelGap       = 7
+	bannerHeight   = 62
+)
 
 func (a *app) menuWidth() int {
 	if a.locale.Get() == "en" {
@@ -21,35 +27,20 @@ func (a *app) menuWidth() int {
 
 func panelSize(total, visible int, warning bool) int {
 	// Header, list, space above the divider and the bottom toolbar.
-	h := 68 + 13 + 1 + 43
+	h := 68 + panelInset + 1 + 43
 	if visible == 0 {
 		h += 85
 	} else {
-		h += min(visible, 5)*79 - 7
+		h += min(visible, 5)*(panelRowHeight+panelGap) - panelGap
 	}
 	if total >= 5 {
 		h += 38
 	}
 	if warning {
-		h += 54
+		h += bannerHeight
 	}
 	return h
 }
-
-var (
-	row      = s.Of(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(8))
-	small    = s.Of(s.TextColor(s.Palette.Text.Alpha(0.72)), s.FontSize(11.5))
-	medium   = s.Of(s.FontWeight(s.Semibold), s.FontSize(14))
-	hairline = s.LightDark(s.RGBA(0, 0, 0, 0.10), s.RGBA(255, 255, 255, 0.16))
-	cardFill = s.LightDark(s.RGBA(250, 251, 254, .63), s.RGBA(255, 255, 255, .065))
-
-	track     = s.LightDark(s.RGBA(0, 0, 0, 0.07), s.RGBA(0, 0, 0, 0.20))
-	selection = s.LightDark(s.RGBA(255, 255, 255, 0.9), s.RGBA(255, 255, 255, 0.24))
-)
-
-var fill = s.Of(s.Grow(1), s.Shrink(1), s.MinWidth(0))
-var mono = s.Of(s.Font("monospace"), s.FontSize(12))
-var title = s.Of(s.FontWeight(s.Bold), s.FontSize(17))
 
 func glassBackground() {
 	c := ui.Current()
@@ -64,9 +55,9 @@ func glassBackground() {
 
 func segments(selected *ui.Signal[int], label string, choices ...string) *ui.ChoiceElement {
 	modes := ui.Segmented(selected, choices...).FillEqually()
-	modes.Label(label).Style(s.Height(26), s.Radius(13), s.Background(track), s.BorderColor(hairline))
+	modes.Label(label).Style(s.Height(26), s.Radius(13), s.Padding(2), s.Background(track), s.BorderWidth(0))
 	for i := range choices {
-		modes.Choice(i).Style(s.Radius(11), s.FontSize(12), s.Padding(1, 3), s.Checked(s.Background(selection), s.FontWeight(s.Semibold)))
+		modes.Choice(i).Style(s.Radius(11), s.FontSize(12), s.Padding(1, 3), s.Checked(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.FontWeight(s.Semibold)))
 	}
 	return modes
 }
@@ -97,15 +88,18 @@ func (a *app) banner() {
 		return a.warnings.Get()
 	}
 	ui.Show(func() bool { return message() != "" }, func() {
-		ui.Row().Style(row).Children(func() {
+		ui.Row().Style(row, s.MinHeight(36), s.Padding(4, 9), s.Radius(9), s.Background(cardFill)).Children(func() {
+			ui.Show(func() bool { return a.problem.Get() != "" }, func() {
+				icon("exclamationmark.circle.fill", 14).Color(danger)
+			})
 			ui.Text(message).Style(fill, small, s.MaxLines(3), s.Dynamic(func() s.Attr {
 				if a.problem.Get() != "" {
-					return s.TextColor(s.Palette.Danger)
+					return s.TextColor(danger)
 				}
 				return s.TextColor(s.Palette.Text)
 			})).Tooltip(message).Selectable()
 			ui.Show(func() bool { return a.problem.Get() != "" }, func() {
-				ui.Button("×").Label(a.t("action.close")).OnClick(func() { a.problem.Set("") })
+				iconButton(a.t("action.close"), "xmark.circle.fill").OnClick(func() { a.problem.Set("") })
 			})
 		})
 	})
@@ -150,12 +144,12 @@ func (a *app) controls() {
 			glassAction(a.t("action.add"), plusIcon, true).Style(s.Height(29), s.Radius(15)).Disabled(a.blocked).OnClick(func() { a.edit(nil, false) })
 		})
 		ui.Show(func() bool { return len(a.items.Get()) >= 5 }, func() {
-			ui.TextInput(query).Placeholder(a.t("menu.search")).Style(s.Margin(0, 15, 8), s.Height(30))
+			ui.SearchField(query).Placeholder(a.t("menu.search")).Label(a.t("menu.search")).Style(searchStyle, s.Margin(0, panelInset, 8))
 		})
 		ui.Show(func() bool { return a.problem.Get() != "" || a.warnings.Get() != "" }, func() {
-			ui.Column().Style(s.Height(54), s.Padding(0, 16)).Children(a.banner)
+			ui.Column().Style(s.Height(bannerHeight), s.Padding(0, panelInset, panelGap), s.Justify(s.Center)).Children(a.banner)
 		})
-		ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Gap(7), s.Padding(0, 13)).Children(func() {
+		ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Gap(panelGap), s.Padding(0, panelInset)).Children(func() {
 			ui.Dynamic(func() {
 				items := filteredItems()
 				for _, t := range items {
@@ -167,16 +161,16 @@ func (a *app) controls() {
 						key = "menu.noResults"
 					}
 					ui.Column().Style(s.Height(85), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-						ui.Text(a.t(key)).Style(s.TextColor(s.Palette.TextMuted))
+						ui.Text(a.t(key)).Style(s.TextColor(secondary), s.FontSize(13))
 					})
 				}
 			})
 		})
-		ui.Box().Style(s.Height(13))
+		ui.Box().Style(s.Height(panelInset))
 		divider()
 		ui.Row().Style(row, s.Padding(0, 16), s.Height(43), s.TextColor(s.Palette.Text.Alpha(.75))).Children(func() {
 			plainButton(a.t("action.settings")).Tooltip(a.t("menu.settingsHelp")).OnClick(func() { a.settings(0) }).Children(func() {
-				icon(gearIcon, 15)
+				icon(gearIcon, 15).Color(secondary)
 				ui.Text(a.t("action.settings"))
 			})
 			iconButton(a.t("menu.refresh"), refreshIcon).OnClick(func() { a.refresh(); a.message(a.t("notice.refreshed")) })
@@ -211,7 +205,7 @@ func (a *app) status(st tunnel.Snapshot) {
 	case "error":
 		color = s.Palette.Danger
 	}
-	ui.Row().Style(row, s.Gap(5)).Children(func() {
+	ui.Row().Style(row, s.Gap(5), s.NoShrink(true)).Children(func() {
 		ui.Box().Style(s.Width(8), s.Height(8), s.Radius(4), s.Background(color))
 		text := a.t("state." + key)
 		if st.Latency != "" {
@@ -243,17 +237,25 @@ func (a *app) connectionButton(t tunnel.Item) {
 	if t.Status.Loaded {
 		key, op = "action.disconnect", "stop"
 	}
+	width := 60
+	if a.locale.Get() == "en" {
+		width = 96
+	}
 	ui.Show(func() bool { return a.working(t.Profile.ID) }, func() {
-		ui.Spinner().Label(t.Profile.Name)
+		ui.Row().Style(s.Width(width), s.Justify(s.Center)).Children(func() { ui.Spinner().Label(t.Profile.Name) })
 	}, func() {
-		glassButton(a.t(key), !t.Status.Loaded).Disabled(a.blocked).Tooltip(a.t(key+"Name", t.Profile.Name)).OnClick(a.action(t, op))
+		button := glassButton(a.t(key), false).Style(s.Width(width), s.PaddingX(8), s.Height(26), s.Radius(13))
+		if !t.Status.Loaded {
+			button.Style(s.TextColor(linkColor))
+		}
+		button.Disabled(a.blocked).Tooltip(a.t(key+"Name", t.Profile.Name)).OnClick(a.action(t, op))
 	})
 }
 
 func (a *app) tunnelRow(t tunnel.Item) {
 	p := t.Profile
-	ui.Row().Style(row, s.Height(72), s.Padding(0, 12), s.Radius(12), s.Background(cardFill), s.Hover(s.Background(track))).Children(func() {
-		ui.Column().Style(fill, s.Gap(6)).Children(func() {
+	ui.Row().Style(row, cardStyle, s.Height(panelRowHeight), s.Padding(0, 9, 0, 11), s.Hover(s.Background(cardHover))).Children(func() {
+		ui.Column().Style(fill, s.Gap(7)).Children(func() {
 			ui.Row().Style(row).Children(func() {
 				ui.Text(p.Name).Style(medium, s.Shrink(1), s.MinWidth(0), s.MaxLines(1)).Tooltip(p.Name + " · " + p.Server)
 				a.status(t.Status)
@@ -271,12 +273,12 @@ func (a *app) tunnelRow(t tunnel.Item) {
 				}
 			}).Children(func() {
 				if !copyable {
-					icon(listIcon, 14)
+					icon(listIcon, 13).Color(secondary)
 				}
 				text := ui.Text(t.Summary).Style(s.FontSize(12), s.Shrink(1), s.MinWidth(0), s.MaxLines(1))
 				if copyable {
 					text.Style(mono)
-					icon(copyIcon, 14)
+					icon(copyIcon, 13).Color(secondary)
 				}
 			})
 		})

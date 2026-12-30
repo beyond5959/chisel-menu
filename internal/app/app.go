@@ -214,7 +214,7 @@ func (a *app) toggle() {
 }
 
 func tintGlass(w *mygo.Window) {
-	if err := w.SetVibrancyTint("light-dark(rgba(255, 255, 255, 0.10), rgba(8, 12, 27, 0.44))"); err != nil {
+	if err := w.SetVibrancyTint("light-dark(rgba(250, 251, 253, 0.32), rgba(16, 17, 22, 0.62))"); err != nil {
 		log.Print(err)
 	}
 }

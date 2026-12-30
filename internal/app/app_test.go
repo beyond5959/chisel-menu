@@ -14,11 +14,16 @@ import (
 
 func testApp(t *testing.T) *app {
 	t.Helper()
-	table, err := locale.Load("zh-Hans")
+	return localizedTestApp(t, "zh-Hans")
+}
+
+func localizedTestApp(t *testing.T, language string) *app {
+	t.Helper()
+	table, err := locale.Load(language)
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := preferences{Locale: "zh-Hans", Appearance: "system", Language: "zh-Hans", Strings: table}
+	p := preferences{Locale: language, Appearance: "system", Language: language, Strings: table}
 	store := tunnel.NewStore(t.TempDir(), "/tmp/ChiselMenu.app/Contents/MacOS/ChiselMenu", macos.ProductionID)
 	return newApp(p, store, update.New(store.Bundle(), "0.1", func(string, string) error { t.Fatal("unexpected relaunch"); return nil }))
 }
@@ -319,5 +324,112 @@ func TestCompactRows(t *testing.T) {
 	v.Frame()
 	if !v.HasExactText("Proxy") || v.HasExactText("Docs") {
 		t.Fatal(v.Texts())
+	}
+}
+
+func bounds(t *testing.T, v *ui.Tester, label string) ui.Rect {
+	t.Helper()
+	b, ok := v.Find(label)
+	if !ok || b.W <= 0 || b.H <= 0 {
+		t.Fatalf("missing %q: %+v", label, b)
+	}
+	return b
+}
+
+func TestLongTunnelName(t *testing.T) {
+	for _, lang := range []string{"zh-Hans", "en"} {
+		t.Run(lang, func(t *testing.T) {
+			a := localizedTestApp(t, lang)
+			p := tunnel.NewProfile(nil)
+			p.Name = "Demo"
+			setItems := func() {
+				a.items.Set([]tunnel.Item{
+					{Profile: p, Status: tunnel.Snapshot{State: "connected", Loaded: true, Latency: "123 ms"}},
+					{Profile: tunnel.NewProfile(nil), Status: tunnel.Snapshot{State: "stopped"}},
+				})
+			}
+			setItems()
+			v := ui.NewTester(a.controls, float32(a.menuWidth()), float32(panelSize(2, 2, false)))
+			defer v.Close()
+			status := a.t("state.connected") + "  123 ms"
+			before := bounds(t, v, status)
+			p.Name = strings.Repeat("开发环境 · Development ", 4)
+			setItems()
+			v.Frame()
+			after := bounds(t, v, status)
+			stop := bounds(t, v, a.t("action.disconnect"))
+			start := bounds(t, v, a.t("action.connect"))
+			if after.W < before.W || after.X+after.W > stop.X || stop.X != start.X || stop.W != start.W {
+				t.Fatalf("status %+v -> %+v, buttons %+v %+v", before, after, stop, start)
+			}
+		})
+	}
+}
+
+func TestLogFilterEmptyState(t *testing.T) {
+	a := testApp(t)
+	logs := newLog(a.store, "demo")
+	v := ui.NewTester(func() { logs.view(a, tunnel.Item{}) }, 565, 332)
+	defer v.Close()
+	empty := bounds(t, v, a.t("logs.empty"))
+	logs.text.Set("Connected")
+	v.Frame()
+	if v.HasExactText(a.t("logs.empty")) {
+		t.Fatal("empty state still visible after logs arrived")
+	}
+	logs.filter.Set("timeout")
+	v.Frame()
+	if b := bounds(t, v, a.t("logs.noResults")); b.Y != empty.Y {
+		t.Fatalf("filter moved empty state from %+v to %+v", empty, b)
+	}
+	logs.text.Set("Connected\nTimeout")
+	v.Frame()
+	if v.HasExactText(a.t("logs.noResults")) {
+		t.Fatal("empty state still visible after a match arrived")
+	}
+}
+
+func TestLocalizedWindowLayout(t *testing.T) {
+	for _, lang := range []string{"zh-Hans", "en"} {
+		t.Run(lang, func(t *testing.T) {
+			a := localizedTestApp(t, lang)
+			p := tunnel.NewProfile(nil)
+			p.Name, p.Server = "Demo", "https://example.test"
+			r := p.Rules[0]
+			r.Kind, r.Local, r.Port = "udp", "9001", "9001"
+			p.Rules = append(p.Rules, r)
+			it := tunnel.Item{Profile: p, Status: tunnel.Snapshot{State: "connected", Loaded: true}}
+			a.items.Set([]tunnel.Item{it})
+			e := newEditor(a, p, nil)
+			e.deployment.Set(2)
+			for _, page := range []*screen{{kind: "edit", editor: e}, {kind: "details", item: it}, {kind: "setup", plan: newSetup(e)}} {
+				t.Run(page.kind, func(t *testing.T) {
+					o := page.options()
+					v := ui.NewTester(func() { a.windowView(page) }, float32(o.MinWidth), float32(o.Height))
+					defer v.Close()
+					find := func(key string) ui.Rect { return bounds(t, v, a.t(key)) }
+					switch page.kind {
+					case "edit":
+						label := find("editor.name")
+						for _, key := range []string{"editor.serverSection", "auth.title", "auth.help", "editor.login"} {
+							if b := find(key); b.X != label.X {
+								t.Errorf("%s at %v, want left edge %v", key, b.X, label.X)
+							}
+						}
+					case "details":
+						for _, key := range []string{"action.configFolder", "action.deleteShort"} {
+							b := find(key)
+							if b.Y+b.H > float32(o.Height)-56 || b.X < pageInset || b.X+b.W > float32(o.MinWidth)-pageInset {
+								t.Errorf("%s outside details content: %+v", key, b)
+							}
+						}
+					case "setup":
+						if b := find("setup.sensitive"); b.Y+b.H > float32(o.Height)-56-8 {
+							t.Errorf("missing space above footer: %+v", b)
+						}
+					}
+				})
+			}
+		})
 	}
 }

@@ -124,7 +124,7 @@ func (a *app) back() {
 func (a *app) windowView(page *screen) {
 	glassBackground()
 	a.shortcuts(a.back)
-	ui.Column().Disabled(a.busy).Style(s.Width(s.Fill), s.Height(s.Fill), s.FontSize(13)).Children(func() {
+	ui.Column().Disabled(a.busy).Style(s.Width(s.Fill), s.Height(s.Fill), s.FontSize(13), s.Background(formFill)).Children(func() {
 		ui.DynamicOn(a.locale.Get, func(string) {
 			if page.window != nil {
 				page.window.SetTitle(page.title(a))
@@ -135,7 +135,11 @@ func (a *app) windowView(page *screen) {
 				bar := ui.Current().TitleBar()
 				ui.Row().DragWindow().Style(row, s.Dynamic(func() s.Attr {
 					b := bar.Get()
-					return s.Of(s.Height(max(32, b.Height)), s.Padding(0, b.Right+14, 0, b.Left+14))
+					height := max(32, b.Height)
+					if page.parent != nil {
+						height = max(42, height)
+					}
+					return s.Of(s.Height(height), s.Padding(0, max(pageInset, b.Right+14), 0, max(pageInset, b.Left+14)))
 				})).Children(func() {
 					ui.Text(page.title(a)).Style(s.FontWeight(s.Semibold), s.MaxLines(1), fill)
 				})
@@ -181,9 +185,11 @@ func (page *screen) title(a *app) string {
 }
 
 func (a *app) bottomBar(content func()) {
-	ui.Column().Style(s.Padding(0, 20)).Children(a.banner)
+	ui.Show(func() bool { return a.problem.Get() != "" || a.warnings.Get() != "" || a.notice.Get() != "" }, func() {
+		ui.Column().Style(s.Padding(6, pageInset, 10)).Children(a.banner)
+	})
 	divider()
-	ui.Row().Style(row, s.MinHeight(55), s.Padding(0, 20)).Children(func() {
+	ui.Row().Style(row, s.MinHeight(55), s.Padding(0, pageInset)).Children(func() {
 		ui.Spacer()
 		content()
 	})
@@ -191,7 +197,7 @@ func (a *app) bottomBar(content func()) {
 
 func (a *app) footer(closeKey string, extra func()) {
 	a.bottomBar(func() {
-		glassButton(a.t(closeKey), closeKey == "action.done").Disabled(a.busy).OnClick(a.back)
+		glassButton(a.t(closeKey), closeKey == "action.done").Style(s.MinWidth(68)).Disabled(a.busy).OnClick(a.back)
 		if extra != nil {
 			extra()
 		}
@@ -199,15 +205,18 @@ func (a *app) footer(closeKey string, extra func()) {
 }
 
 func scroll(content func()) {
-	ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Gap(21), s.Padding(18, 20)).Children(content)
+	ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Gap(20), s.Padding(16, pageInset)).Children(content)
 }
 
+var codeSurface = s.Of(s.Grow(1), s.MinHeight(0), s.Radius(10), s.Background(fieldFill), s.BorderWidth(1), s.BorderColor(hairline))
+var codeStyle = s.Of(codeSurface, mono, s.NoWrap(true), s.Padding(12), s.Focused(s.BorderColor(s.Palette.Accent)))
+
 func codeView(text string) {
-	ui.TextArea(ui.NewSignal(text)).ReadOnly(true).Style(mono, s.NoWrap(true), s.Grow(1), s.MinHeight(0))
+	ui.TextArea(ui.NewSignal(text)).ReadOnly(true).Style(codeStyle, s.Margin(16, pageInset))
 }
 
 func hint(value string)    { ui.Text(value).Style(small) }
-func warning(value string) { ui.Text(value).Style(small, s.TextColor(s.Palette.Warning)) }
+func warning(value string) { ui.Text(value).Style(small, s.TextColor(caution)) }
 func line(label string, child func()) {
 	formRow(func() {
 		ui.Text(label).Style(s.Width(164), s.FontSize(13))
@@ -216,8 +225,9 @@ func line(label string, child func()) {
 }
 
 func valueLine(key, value string) {
-	line(key, func() {
-		ui.Text(value).Style(s.FontSize(13), s.TextAlign(s.End), s.TextColor(s.Palette.Text.Alpha(.75))).Selectable()
+	detailRow(func() {
+		ui.Text(key).Style(s.NoShrink(true))
+		ui.Text(value).Style(fill, s.TextAlign(s.End), s.TextColor(secondary)).Selectable()
 	})
 }
 
@@ -231,7 +241,7 @@ func (a *app) current(id string) (tunnel.Item, bool) {
 }
 
 func (a *app) details(item tunnel.Item) {
-	scroll(func() {
+	ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Gap(12), s.Padding(14, pageInset)).Children(func() {
 		ui.Dynamic(func() {
 			t, ok := a.current(item.Profile.ID)
 			if !ok {
@@ -240,9 +250,9 @@ func (a *app) details(item tunnel.Item) {
 			}
 			p := t.Profile
 			group(func() {
-				formRow(func() { ui.Text(a.t("details.status")); ui.Spacer(); a.status(t.Status) })
+				detailRow(func() { ui.Text(a.t("details.status")); ui.Spacer(); a.status(t.Status) })
 				if t.Status.Note != "" {
-					ui.Text(t.Status.Note).Style(small).Selectable()
+					ui.Text(t.Status.Note).Style(small, s.PaddingBottom(8)).Selectable()
 				}
 				divider()
 				valueLine(a.t("editor.serverSection"), p.Server)
@@ -253,12 +263,18 @@ func (a *app) details(item tunnel.Item) {
 				}
 				valueLine(a.t("editor.pin"), pin)
 			})
-			section(heading(a.t("rule.count", len(p.Rules))), func() {
+			section(func() {
+				ui.Text(a.t("rule.count", len(p.Rules))).Style(medium)
+				if !p.Foreground() {
+					ui.Spacer()
+					link(a.t("action.runCopy"), terminalIcon).OnClick(func() { a.copy(t.Command, true) })
+				}
+			}, func() {
 				for i, r := range p.Rules {
 					if i > 0 {
 						divider()
 					}
-					formRow(func() {
+					detailRow(func() {
 						ui.Text(r.Summary()).Style(mono, fill).Selectable()
 						if !r.Stdio() {
 							iconButton(a.t("action.copyAddress"), copyIcon).OnClick(func() { a.copy(r.Address(), false) })
@@ -267,7 +283,7 @@ func (a *app) details(item tunnel.Item) {
 				}
 				if p.Foreground() {
 					hint(a.t("rule.foreground"))
-					ui.Text(t.Command).Style(mono).Selectable()
+					ui.Text(t.Command).Style(mono, s.Padding(5, 0, 8)).Selectable()
 				}
 			}, nil)
 			group(func() {
@@ -289,11 +305,8 @@ func (a *app) details(item tunnel.Item) {
 					compactButton(a.t("action.viewLog")).OnClick(func() { a.open("logs", t) })
 					ui.Spacer()
 					compactButton(a.t("action.editTunnel")).Disabled(func() bool { return a.blocked() || a.working(p.ID) }).OnClick(func() { a.edit(&p, false) })
-					compactButton(a.t("action.deleteShort")).Disabled(func() bool { return a.blocked() || a.working(p.ID) }).OnClick(func() { a.open("delete", t) })
+					compactButton(a.t("action.deleteShort")).Style(s.TextColor(danger)).Disabled(func() bool { return a.blocked() || a.working(p.ID) }).OnClick(func() { a.open("delete", t) })
 				})
-				if !p.Foreground() {
-					formRow(func() { compactButton(a.t("action.runCopy")).OnClick(func() { a.copy(t.Command, true) }) })
-				}
 			})
 		})
 	})
@@ -314,19 +327,20 @@ func (a *app) details(item tunnel.Item) {
 			}
 			a.connectionButton(t)
 		})
-		glassButton(a.t("action.done"), true).OnClick(a.back)
+		glassButton(a.t("action.done"), true).Style(s.MinWidth(68)).OnClick(a.back)
 	})
 }
 
 func (a *app) confirmDelete(page *screen) {
 	t := page.item
-	ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Padding(12, 20), s.Gap(7)).Children(func() {
+	ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Padding(14, pageInset), s.Gap(7)).Children(func() {
 		ui.Text(a.t("delete.title", t.Profile.Name)).Style(medium, s.MaxLines(1)).Tooltip(t.Profile.Name)
-		ui.Text(a.t("delete.message", t.Summary)).Style(s.FontSize(12))
-		hint(t.Profile.Server)
+		ui.Text(a.t("delete.message")).Style(s.FontSize(12), s.LineHeight(1.35))
+		info := t.Profile.Server + " · " + t.Summary
+		ui.Text(info).Style(small, s.MaxLines(1)).Tooltip(info)
 	})
 	a.footer("action.cancel", func() {
-		glassButton(a.t("action.delete"), false).Style(s.TextColor(s.Palette.Danger)).Disabled(a.blocked).OnClick(func() {
+		glassButton(a.t("action.delete"), false).Style(s.MinWidth(68), s.TextColor(danger)).Disabled(a.blocked).OnClick(func() {
 			a.perform(t.Profile.ID, operation{run: func() error { return a.store.Delete(t.Profile) }, done: func() {
 				a.back()
 				if page.parent != nil && page.parent.kind == "details" && a.screen == page.parent {
@@ -382,13 +396,13 @@ func filtered(text, filter string) string {
 }
 
 func (v *logView) view(a *app, t tunnel.Item) {
-	ui.Row().Style(row, s.Padding(10, 16)).Children(func() {
+	ui.Row().Style(row, s.Gap(12), s.Padding(12, pageInset)).Children(func() {
 		ui.Dynamic(func() {
 			if current, ok := a.current(t.Profile.ID); ok {
 				a.status(current.Status)
 			}
 		})
-		ui.TextInput(v.filter).Placeholder(a.t("logs.filter")).Style(fill)
+		ui.SearchField(v.filter).Placeholder(a.t("logs.filter")).Label(a.t("logs.filter")).Style(fill, searchStyle)
 		ui.Checkbox(v.live, a.t("logs.live")).OnChange(func() {
 			if v.live.Peek() {
 				v.read()
@@ -397,22 +411,26 @@ func (v *logView) view(a *app, t tunnel.Item) {
 		ui.Checkbox(v.follow, a.t("logs.follow"))
 	})
 	result := ui.NewSignal("")
-	box := ui.TextArea(result).ReadOnly(true).Style(mono, s.NoWrap(true), s.Grow(1), s.MinHeight(0))
-	ui.Watch(func() string {
-		if v.text.Get() == "" {
-			return a.t("logs.empty")
-		}
-		found := filtered(v.text.Get(), v.filter.Get())
-		if found == "" {
-			return a.t("logs.noResults")
-		}
-		return found
-	}, func(text, _ string) { result.Set(text) })
-	ui.Effect(func() {
-		result.Get()
-		if v.follow.Get() {
-			box.ScrollTo(0, 1e7)
-		}
+	ui.Watch(func() string { return filtered(v.text.Get(), v.filter.Get()) }, func(text, _ string) { result.Set(text) })
+	margin := s.Margin(0, pageInset, 16)
+	ui.Show(func() bool { return result.Get() == "" }, func() {
+		ui.Column().Style(codeSurface, margin, s.Align(s.Center), s.Justify(s.Center), s.Gap(8)).Children(func() {
+			ui.Show(func() bool { return v.text.Get() == "" }, func() {
+				icon("doc.text", 24).Color(secondary)
+				hint(a.t("logs.empty"))
+			}, func() {
+				icon("magnifyingglass", 24).Color(secondary)
+				hint(a.t("logs.noResults"))
+			})
+		})
+	}, func() {
+		box := ui.TextArea(result).ReadOnly(true).Style(codeStyle, margin)
+		ui.Effect(func() {
+			result.Get()
+			if v.follow.Get() {
+				box.ScrollTo(0, 1e7)
+			}
+		})
 	})
 	a.bottomBar(func() {
 		hint(a.t("logs.tail"))
@@ -449,32 +467,43 @@ func (a *app) updatesView() {
 			compactButton(a.t("updates.check")).Disabled(func() bool { return a.blocked() || a.update.Get().State == "checking" }).OnClick(func() { a.check("check") })
 		})
 		ui.DynamicOn(a.update.Get, func(u update.Status) {
-			switch u.State {
-			case "idle", "finished":
+			if u.State == "idle" || u.State == "finished" {
 				return
-			case "available":
-				ui.Text(a.t("updates.available", u.Version)).Style(medium)
-				ui.Row().Style(row).Children(func() {
-					ui.Button(a.t("updates.notes")).OnClick(func() { _ = mygo.Shell.OpenExternal(u.Notes) })
-					if u.Ready {
-						glassButton(a.t("updates.install"), true).Disabled(a.cannotExit).OnClick(func() { a.check("install") })
-					}
-				})
-				if u.Ready {
-					hint(a.t("updates.hint"))
-				} else {
-					hint(a.t("updates.notReady"))
-				}
-			case "failed":
-				msg := u.Error
-				if msg == "" {
-					msg = a.t("updates.failed")
-				}
-				warning(msg)
-				ui.Button(a.t("updates.releases")).OnClick(func() { _ = mygo.Shell.OpenExternal("https://github.com/beyond5959/chisel-menu/releases/latest") })
-			default:
-				hint(a.t("updates."+u.State, a.prefs.Version))
 			}
+			divider()
+			ui.Column().Style(s.Gap(9), s.PaddingY(12)).Children(func() {
+				switch u.State {
+				case "available":
+					ui.Text(a.t("updates.available", u.Version)).Style(medium)
+					if u.Ready {
+						hint(a.t("updates.hint"))
+					} else {
+						hint(a.t("updates.notReady"))
+					}
+					ui.Row().Style(row).Children(func() {
+						compactButton(a.t("updates.notes")).OnClick(func() { _ = mygo.Shell.OpenExternal(u.Notes) })
+						if u.Ready {
+							glassButton(a.t("updates.install"), true).Disabled(a.cannotExit).OnClick(func() { a.check("install") })
+						}
+					})
+				case "failed":
+					msg := u.Error
+					if msg == "" {
+						msg = a.t("updates.failed")
+					}
+					warning(msg)
+					ui.Row().Children(func() {
+						compactButton(a.t("updates.releases")).OnClick(func() { _ = mygo.Shell.OpenExternal("https://github.com/beyond5959/chisel-menu/releases/latest") })
+					})
+				default:
+					ui.Row().Style(row).Children(func() {
+						if u.State == "checking" || installing(u) {
+							ui.Spinner()
+						}
+						hint(a.t("updates."+u.State, a.prefs.Version))
+					})
+				}
+			})
 		})
 	})
 }

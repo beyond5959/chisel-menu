@@ -63,7 +63,7 @@
 "cli.invalid" = "命令参数不正确";
 
 /* delete */
-"delete.message" = "将断开 \"%@\" 并删除本地配置、隧道凭据和日志。服务器不受影响。";
+"delete.message" = "将断开此隧道并删除本地配置、凭据和日志。服务器不受影响。";
 "delete.title" = "删除「%@」？";
 
 /* details */
@@ -111,7 +111,7 @@
 "error.missing" = "找不到 %@";
 "error.missingScript" = "缺少服务器配置脚本，请重新安装应用。";
 "error.name" = "请填写隧道名称，最多 56 个字符";
-"error.occupied" = "无法监听 %@，请检查地址和端口占用情况。";
+"error.occupied" = "无法监听 %@，请检查地址和端口。";
 "error.password" = "新建连接或更改服务器身份、用户名或 TLS 信任设置后，需要重新输入密码。";
 "error.pin" = "请填写 Base64 SHA-256 指纹或完整的旧版指纹。";
 "error.pinRequired" = "HTTP / WS 连接需要填入服务端指纹";
@@ -202,7 +202,7 @@
 "setup.native" = "Linux 原生";
 "setup.containerHelp" = "在 SSH 终端执行命令，生成凭据并启动 Chisel。容器使用 Host 网络，可访问宿主机本地服务。Docker 启动后会自动恢复容器，手动停止的除外。";
 "setup.requiresDocker" = "需要 sudo、Python 3.8+ 和 Linux 上的 Docker Engine。自动检测地址需要 ip 命令。";
-"setup.requiresCompose" = "需要 sudo、Python 3.8+、Docker Engine 和 Docker Compose 插件。自动检测地址需要 ip 命令。";
+"setup.requiresCompose" = "需 sudo、Python 3.8+、Docker Engine 和 Compose 插件。自动检测地址需 ip 命令。";
 "setup.example" = "如果 HTTPS 网关将 443 转发到 Chisel 的 8080 端口，这里填 8080。";
 "setup.fill" = "自动填入用户名、密码和服务端指纹";
 "setup.imported" = "已导入 %@:%@ 的认证和指纹，请核对服务地址。";

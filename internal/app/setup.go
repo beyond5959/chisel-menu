@@ -137,8 +137,8 @@ func (plan *setup) view() {
 	})
 	invalid := func() bool { return issue.Get() != "" }
 	ui.DynamicOn(plan.preview.Get, func(preview string) {
-		ui.Row().Style(row, s.Height(52), s.Padding(0, 20)).Children(func() {
-			icon(terminalIcon, 20).Style(s.TextColor(linkColor))
+		ui.Row().Style(row, s.Height(48), s.PaddingX(pageInset)).Children(func() {
+			icon(terminalIcon, 18).Color(linkColor)
 			if preview != "" {
 				ui.Text(a.t("setup.previewTitle")).Style(medium)
 				hint([]string{a.t("setup.native"), "Docker", "Docker Compose"}[e.deployment.Peek()])
@@ -150,13 +150,13 @@ func (plan *setup) view() {
 		if preview != "" {
 			codeView(preview)
 		} else {
-			ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Padding(15, 20), s.Gap(17)).Children(func() { plan.form(invalid) })
+			ui.ScrollView().Style(s.Grow(1), s.MinHeight(0), s.Padding(14, pageInset), s.Gap(16)).Children(func() { plan.form(invalid) })
 		}
-		ui.Column().Style(s.Padding(0, 20)).Children(func() {
-			ui.Show(invalid, func() { ui.Text(issue.Get).Style(small, s.TextColor(s.Palette.Danger)) })
-			ui.Show(plan.copied.Get, func() { hint(a.t("setup.copied")) })
+		ui.Column().Style(s.PaddingX(pageInset)).Children(func() {
+			ui.Show(invalid, func() { ui.Text(issue.Get).Style(small, s.TextColor(danger), s.Padding(6, groupInset, 10)) })
+			ui.Show(plan.copied.Get, func() { ui.Text(a.t("setup.copied")).Style(small, s.Padding(6, groupInset, 10)) })
 			ui.Show(plan.replace.Get, func() {
-				warning(a.t("setup.replacePrompt"))
+				ui.Text(a.t("setup.replacePrompt")).Style(small, s.TextColor(caution), s.Padding(6, groupInset))
 				formRow(func() {
 					ui.Spacer()
 					compactButton(a.t("action.cancel")).OnClick(func() { plan.replace.Set(false) })
@@ -191,19 +191,19 @@ func (plan *setup) form(invalid func() bool) {
 	section(heading(a.t("setup.confirm")), func() {
 		formRow(func() {
 			ui.Text(a.t("setup.deployment")).Style(fill)
-			ui.Column().Style(s.Width(375)).Children(func() {
+			ui.Column().Style(s.Width(375), s.Shrink(1)).Children(func() {
 				segments(e.deployment, a.t("setup.deployment"), a.t("setup.native"), "Docker", "Docker Compose")
 			})
 		})
 		divider()
-		formRow(func() {
+		detailRow(func() {
 			ui.Text(a.t("rule.count", len(e.rules.Peek()))).Style(fill)
-			link(a.t("setup.editRules"), nil).OnClick(func() { plan.apply(); e.tab.Set(1); a.back() })
+			link(a.t("setup.editRules"), "").OnClick(func() { plan.apply(); e.tab.Set(1); a.back() })
 		})
 		ui.Dynamic(func() {
 			for _, r := range plan.draft().Rules {
 				divider()
-				formRow(func() {
+				detailRow(func() {
 					kind := tunnel.KindTitle(r.Kind)
 					ui.Text(kind).Style(small)
 					ui.Text(r.Summary()).Style(fill, mono, s.TextAlign(s.End)).Selectable()
@@ -234,7 +234,7 @@ func (plan *setup) form(invalid func() bool) {
 			field(a.t("setup.bind"), e.bind, a.t("setup.autoIPv4"))
 			divider()
 			field(a.t("setup.port"), e.listen, "8080")
-			hint(a.t("setup.example"))
+			ui.Text(a.t("setup.example")).Style(small, s.PaddingBottom(8))
 		})
 	}, func() {
 		ui.Dynamic(func() {
@@ -267,8 +267,8 @@ func (plan *setup) form(invalid func() bool) {
 		})
 	})
 	section(heading(a.t("setup.run")), func() {
-		formRow(func() {
-			icon(serverIcon, 14)
+		detailRow(func() {
+			icon(serverIcon, 16)
 			ui.Text("Chisel " + a.prefs.ServerVersion + " · x86_64 / ARM64").Style(fill)
 			compactButton(a.t("setup.preview")).Disabled(invalid).OnClick(func() {
 				command, err := plan.command()
@@ -294,7 +294,7 @@ func (plan *setup) form(invalid func() bool) {
 		})
 	})
 	section(heading(a.t("setup.copyResult")), func() {
-		formRow(func() {
+		detailRow(func() {
 			ui.Text(a.t("setup.fill")).Style(fill)
 			compactButton(a.t("setup.paste")).Disabled(func() bool { return plan.replace.Get() || invalid() }).OnClick(plan.paste)
 		})

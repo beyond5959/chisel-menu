@@ -63,7 +63,7 @@
 "cli.invalid" = "Invalid command arguments.";
 
 /* delete */
-"delete.message" = "This will disconnect %@ and remove its local settings, credentials and log. The server will stay unchanged.";
+"delete.message" = "This will disconnect the tunnel and delete its local settings, credentials and logs. The server will stay unchanged.";
 "delete.title" = "Delete “%@”?";
 
 /* details */
