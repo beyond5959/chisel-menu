@@ -241,7 +241,7 @@ struct Logs: View {
 struct UpdateSettings: View {
     @ObservedObject var model: Model
     var body: some View {
-        Section(L("updates.title")) {
+        Section {
             HStack {
                 Text(L("updates.version", Updates.installed)).monospacedDigit()
                 Spacer()
@@ -300,46 +300,105 @@ struct UpdateSettings: View {
 
 struct Preferences: View {
     @ObservedObject var model: Model
-    var body: some View {
-        VStack(spacing:0) {
-            Form {
-                Section {
-                    Picker(selection:$model.language) {
-                        ForEach(AppLanguage.allCases,id:\.self) { choice in
-                            Text(choice.name).tag(choice)
-                        }
-                    } label: {
-                        Label(L("settings.language"),systemImage:"globe")
-                    }.pickerStyle(.menu)
-                        // NSPopUpButton caches its selected title across locale changes.
-                        .id(model.language.resolved())
-                    Toggle(L("settings.login"),isOn:Binding(get:{model.startup}, set:{ on in
-                        model.perform("startup"){ try $0.setAppLogin(on) }
-                    })).disabled(model.pending.contains("startup"))
-                    Text(L("settings.independent"))
-                        .font(.caption).foregroundStyle(.secondary)
-                }.disabled(model.updating)
-                UpdateSettings(model:model)
-                Section(L("settings.tunnels")) {
-                    ForEach(model.items) { p in
-                        HStack {
-                            VStack(alignment:.leading,spacing:3){
-                                Text(p.name).fontWeight(.medium)
-                                Text(p.address).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button(L("action.logs")){ model.display(.logs(p)) }
-                            Button(L("action.details")){model.display(.info(p))}
-                            Button(L("action.edit")){model.display(.editor(p,p))}
-                            Button(role:.destructive){ model.display(.delete(p)) } label:{Image(systemName:"trash")}
-                                .help(L("window.delete")).accessibilityLabel(L("action.deleteName", p.name))
-                        }
+
+    private var sidebar: some View {
+        VStack(alignment:.leading, spacing:8) {
+            HStack(spacing:10) {
+                Image(nsImage:NSApp.applicationIconImage)
+                    .resizable().frame(width:36,height:36).accessibilityHidden(true)
+                VStack(alignment:.leading,spacing:2) {
+                    Text("Chisel Menu").font(.headline)
+                    Text("v" + Updates.installed).font(.caption).foregroundStyle(.secondary)
+                }
+            }.padding(.horizontal,16).padding(.top,8)
+            List(selection:Binding<SettingsPane?>(
+                get:{ model.settingsPane },
+                set:{ if let pane = $0 { model.settingsPane = pane } }
+            )) {
+                ForEach(SettingsPane.allCases,id:\.self) { pane in
+                    Label(pane.title,systemImage:pane.icon)
+                        .lineLimit(1).padding(.vertical,3).tag(pane)
+                }
+            }
+            .listStyle(.inset)
+            .scrollContentBackground(.hidden)
+            .disabled(model.updating)
+        }
+        .frame(width:184)
+        .background(.regularMaterial)
+    }
+
+    private var general: some View {
+        Section {
+            Picker(selection:$model.language) {
+                ForEach(AppLanguage.allCases,id:\.self) { choice in
+                    Text(choice.name).tag(choice)
+                }
+            } label: {
+                Label(L("settings.language"),systemImage:"globe")
+            }.pickerStyle(.menu)
+                // NSPopUpButton caches its selected title across locale changes.
+                .id(model.language.resolved())
+            Toggle(isOn:Binding(get:{model.startup}, set:{ on in
+                model.perform("startup"){ try $0.setAppLogin(on) }
+            })) {
+                Label(L("settings.login"),systemImage:"power")
+            }.disabled(model.pending.contains("startup"))
+        } footer: {
+            Text(L("settings.independent")).fixedSize(horizontal:false,vertical:true)
+        }
+    }
+
+    private var tunnels: some View {
+        Section {
+            if model.items.isEmpty {
+                Text(L("menu.empty")).foregroundStyle(.secondary)
+            }
+            ForEach(model.items) { p in
+                HStack {
+                    VStack(alignment:.leading,spacing:3) {
+                        Text(p.name).fontWeight(.medium).lineLimit(1).truncationMode(.middle).help(p.name)
+                        Text(p.address).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary)
                     }
-                    Button(L("action.addMenu")){ model.new() }
-                }.disabled(model.updating)
-            }.formStyle(.grouped)
-            Footer(model) {Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)}
-        }.frame(minWidth:450,idealWidth:510,minHeight:355,idealHeight:550)
+                    Spacer()
+                    Group {
+                        Button(L("action.logs")){ model.display(.logs(p)) }
+                        Button(L("action.details")){ model.display(.info(p)) }
+                        Button(L("action.edit")){ model.display(.editor(p,p)) }
+                        Button(role:.destructive){ model.display(.delete(p)) } label:{Image(systemName:"trash")}
+                            .help(L("window.delete")).accessibilityLabel(L("action.deleteName",p.name))
+                    }.fixedSize()
+                }
+            }
+        }
+    }
+
+    var body: some View {
+        HStack(spacing:0) {
+            sidebar
+            Divider().ignoresSafeArea(.container,edges:.top)
+            VStack(spacing:0) {
+                HStack {
+                    Text(model.settingsPane.title).font(.title2.weight(.semibold))
+                    Spacer()
+                    if model.settingsPane == .tunnels {
+                        Button { model.new() } label: {
+                            Label(L("action.add"),systemImage:"plus")
+                        }.disabled(model.updating)
+                    }
+                }.frame(minHeight:26).padding(.horizontal,20).padding(.top,8)
+                Form {
+                    switch model.settingsPane {
+                    case .general: general.disabled(model.updating)
+                    case .tunnels: tunnels.disabled(model.updating)
+                    case .updates: UpdateSettings(model:model)
+                    }
+                }.formStyle(.grouped).id(model.settingsPane)
+                Footer(model) {
+                    Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)
+                }
+            }
+        }.frame(minWidth:650,idealWidth:690,minHeight:320,idealHeight:360)
     }
 }
 

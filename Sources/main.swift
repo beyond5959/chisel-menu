@@ -139,6 +139,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let vc = NSHostingController(rootView:LocalizedContent(model:model,content:content))
         let w = NSWindow(contentViewController:vc)
         w.styleMask=[.titled,.closable,.resizable,.miniaturizable]
+        if case .settings = screen {
+            w.styleMask.insert(.fullSizeContentView)
+            w.titleVisibility = .hidden
+            w.titlebarAppearsTransparent = true
+            w.titlebarSeparatorStyle = .none
+            w.isMovableByWindowBackground = true
+        }
         w.title=screen.title
         w.isReleasedWhenClosed=false
         w.delegate=self

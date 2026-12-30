@@ -7,13 +7,13 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 <p align="center">
   <a href="./docs/screenshots/menu-zh-CN.png"><img src="./docs/screenshots/menu-zh-CN.png" width="38%" align="middle" alt="Chisel Menu 菜单栏面板，显示两条已连接的隧道、一条已停止的隧道及本地地址"></a>
   <a href="./docs/screenshots/add-tunnel-zh-CN.png"><img src="./docs/screenshots/add-tunnel-zh-CN.png" width="27%" align="middle" alt="添加隧道窗口，TCP Demo 将本地 9000 端口转发到远程 9000 端口"></a>
-  <a href="./docs/screenshots/server-setup-zh-CN.png"><img src="./docs/screenshots/server-setup-zh-CN.png" width="30%" align="middle" alt="一键配置 Chisel 服务器窗口，显示远程服务端口 9000、复制配置命令和粘贴配置结果按钮"></a>
+  <a href="./docs/screenshots/server-setup-zh-CN.png"><img src="./docs/screenshots/server-setup-zh-CN.png" width="30%" align="middle" alt="一键配置 Chisel 服务器，部署方式选中 Docker，远程服务端口为 9000"></a>
 </p>
 
 <details>
 <summary>在 Mac 上安装 Chisel Menu</summary>
 
-**[下载 Chisel Menu v1.7.3 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.3/ChiselMenu-1.7.3-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[下载 Chisel Menu v1.7.4 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.4/ChiselMenu-1.7.4-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **仅支持 Apple Silicon（arm64）**，需要 macOS 14 或更高版本。
 
@@ -54,6 +54,12 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 </details>
 
 ## 管理隧道
+
+打开「设置 → 隧道管理」，可以查看每条隧道的本地地址、添加或编辑隧道，也可以直接查看日志。
+
+<p align="center">
+  <a href="./docs/screenshots/settings-zh-CN.png"><img src="./docs/screenshots/settings-zh-CN.png" width="560" alt="Chisel Menu 双栏设置窗口，左侧选中「隧道管理」，右侧显示三条示例隧道及其本地地址"></a>
+</p>
 
 - 想临时停用隧道，点击「断开」。退出 Chisel Menu 后，已连接的隧道仍会运行。
 - 对于常用的隧道，可以开启「登录 Mac 时自动连接」。

@@ -170,6 +170,7 @@
 "ports.title" = "TCP Forwarding";
 
 /* settings */
+"settings.general" = "General";
 "settings.independent" = "Tunnels run independently and stay connected when you quit Chisel Menu.";
 "settings.language" = "Language";
 "settings.login" = "Open Chisel Menu at Login";

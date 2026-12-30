@@ -170,6 +170,7 @@
 "ports.title" = "TCP 转发";
 
 /* settings */
+"settings.general" = "通用";
 "settings.independent" = "各条隧道独立运行。退出菜单栏工具不会断开连接。";
 "settings.language" = "界面语言";
 "settings.login" = "登录 Mac 时打开菜单栏工具";

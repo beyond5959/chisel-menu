@@ -1,6 +1,26 @@
 import SwiftUI
 import AppKit
 
+enum SettingsPane: CaseIterable {
+    case general, tunnels, updates
+
+    var title: String {
+        switch self {
+        case .general: return L("settings.general")
+        case .tunnels: return L("settings.tunnels")
+        case .updates: return L("updates.title")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .general: return "gearshape"
+        case .tunnels: return "arrow.left.arrow.right"
+        case .updates: return "arrow.triangle.2.circlepath"
+        }
+    }
+}
+
 enum Screen {
     case editor(Profile, Profile?)
     case info(Profile)
@@ -35,6 +55,7 @@ final class Model: ObservableObject {
         refresh()
     }
 
+    @Published var settingsPane: SettingsPane = .general
     @Published var items: [Profile] = []
     @Published var states: [String:Snapshot] = [:]
     @Published var startup = false
@@ -50,6 +71,7 @@ final class Model: ObservableObject {
 
     func didUpdate() {
         updateStatus = .updated
+        settingsPane = .updates
         settings()
     }
 
