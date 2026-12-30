@@ -13,13 +13,15 @@ Chisel Menu lets you access a remote TCP service through a local address on your
 <details>
 <summary>Install Chisel Menu on your Mac</summary>
 
-**[Download Chisel Menu v1.6 (DMG)](https://github.com/beyond5959/chisel-menu/releases/download/v1.6/ChiselMenu-1.6-macOS-arm64.dmg)** · [Latest release](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[Download Chisel Menu v1.7 (DMG)](https://github.com/beyond5959/chisel-menu/releases/download/v1.7/ChiselMenu-1.7-macOS-arm64.dmg)** · [Latest release](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **Apple Silicon (arm64) only.** Requires macOS 14 or later.
 
 Open the DMG and drag `ChiselMenu.app` to **Applications**. Install the [Chisel client](https://github.com/jpillora/chisel/releases) at `~/.local/bin/chisel` before connecting your first tunnel. The DMG includes instructions in `Start Here.html`.
 
 If you have the source code, follow the [build instructions](#build-from-source).
+
+Choose **Check for Updates** from the menu bar panel or **Settings**. When a new version is available, you can read the release notes and download the Apple Silicon DMG.
 
 </details>
 

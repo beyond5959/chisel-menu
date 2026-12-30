@@ -216,6 +216,18 @@
 /* tunnel */
 "tunnel.copyName" = "%@ Copy";
 
+/* updates */
+"updates.title" = "Software Update";
+"updates.version" = "Chisel Menu %@";
+"updates.check" = "Check for Updates";
+"updates.checking" = "Checking…";
+"updates.current" = "Chisel Menu is up to date.";
+"updates.available" = "Version %@ available";
+"updates.notes" = "Release Notes";
+"updates.download" = "Download DMG";
+"updates.failed" = "Couldn’t check for updates. Try again later.";
+"updates.releases" = "Open GitHub";
+
 /* window */
 "window.delete" = "Delete Tunnel";
 "window.details" = "%@ · Tunnel Details";

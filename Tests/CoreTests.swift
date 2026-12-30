@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 @main struct Tests {
-    static func main() throws {
+    static func main() async throws {
         umask(0o077)
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = Store(home:temp)
@@ -79,6 +79,7 @@ import Darwin
         try store.setAppLogin(true); precondition(store.exists(store.appLogin))
         try store.setAppLogin(false); precondition(!store.exists(store.appLogin))
         try testLocalization()
+        await testUpdates()
         try testServerSetup()
         try testProfiles(temp.appendingPathComponent("profiles"))
         print("PASS: validation, protection, credential storage, create/edit/delete, login policies")

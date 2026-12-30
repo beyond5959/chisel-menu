@@ -238,6 +238,47 @@ struct Logs: View {
     }
 }
 
+struct UpdateSettings: View {
+    @ObservedObject var model: Model
+    var body: some View {
+        Section(L("updates.title")) {
+            HStack {
+                Text(L("updates.version", Updates.installed)).monospacedDigit()
+                Spacer()
+                if model.updateStatus == .checking {
+                    ProgressView().controlSize(.small)
+                }
+                Button(model.updateStatus == .checking ? L("updates.checking") : L("updates.check")) {
+                    model.checkForUpdates()
+                }.disabled(model.updateStatus == .checking)
+            }
+            switch model.updateStatus {
+            case .idle, .checking:
+                EmptyView()
+            case .current:
+                Label(L("updates.current"),systemImage:"checkmark.circle")
+                    .foregroundStyle(.secondary)
+            case .available(let version, let notes, let installer):
+                HStack {
+                    Text(L("updates.available", version)).fontWeight(.medium)
+                    Spacer()
+                    Link(L("updates.notes"),destination:notes)
+                    if let installer {
+                        Link(L("updates.download"),destination:installer).buttonStyle(.borderedProminent)
+                    }
+                }
+            case .failed:
+                HStack {
+                    Label(L("updates.failed"),systemImage:"exclamationmark.triangle")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Link(L("updates.releases"),destination:Updates.latest).fixedSize()
+                }
+            }
+        }
+    }
+}
+
 struct Preferences: View {
     @ObservedObject var model: Model
     var body: some View {
@@ -259,6 +300,7 @@ struct Preferences: View {
                     Text(L("settings.independent"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                UpdateSettings(model:model)
                 Section(L("settings.tunnels")) {
                     ForEach(model.items) { p in
                         HStack {
@@ -278,7 +320,7 @@ struct Preferences: View {
                 }
             }.formStyle(.grouped)
             Footer(model) {Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)}
-        }.frame(minWidth:450,idealWidth:510,minHeight:355,idealHeight:465)
+        }.frame(minWidth:450,idealWidth:510,minHeight:355,idealHeight:550)
     }
 }
 
