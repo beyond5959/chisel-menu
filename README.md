@@ -21,7 +21,7 @@ Open the DMG and drag `ChiselMenu.app` to **Applications**. Install the [Chisel 
 
 If you have the source code, follow the [build instructions](#build-from-source).
 
-Choose **Check for Updates** from the menu bar panel or **Settings**. When a new version is available, you can read the release notes and download the Apple Silicon DMG.
+In **Settings**, go to **Software Update** and click **Check for Updates**. When a new version is available, you can read the release notes and download the Apple Silicon DMG.
 
 </details>
 

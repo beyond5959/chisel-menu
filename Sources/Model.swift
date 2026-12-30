@@ -214,14 +214,6 @@ struct TunnelRow: View {
 struct Panel: View {
     @ObservedObject var model: Model
     @State var search=""
-    @ViewBuilder private var updateLabel: some View {
-        if case .available(let version, _, _) = model.updateStatus {
-            Label(L("updates.available", version),systemImage:"arrow.down.circle.fill")
-                .foregroundStyle(Color.accentColor)
-        } else {
-            Label(L("updates.check"),systemImage:"arrow.down.circle")
-        }
-    }
 
     var rows: [Profile] {
         model.items.filter { search.clean.isEmpty || model.items.count < 5 ||
@@ -272,17 +264,6 @@ struct Panel: View {
                     .help(L("menu.settingsHelp"))
                 Button {model.refresh();model.message(L("notice.refreshed"))} label:{Image(systemName:"arrow.clockwise")}
                     .help(L("menu.refresh"))
-                Button {
-                    model.settings()
-                    if case .available = model.updateStatus { return }
-                    model.checkForUpdates()
-                } label: {
-                    if model.notice.isEmpty {
-                        updateLabel
-                    } else {
-                        updateLabel.labelStyle(.iconOnly)
-                    }
-                }.fixedSize().help(L("updates.check"))
                 Spacer(minLength:0)
                 if !model.notice.isEmpty {
                     Text(model.notice).font(.caption).lineLimit(1).foregroundStyle(.secondary)
