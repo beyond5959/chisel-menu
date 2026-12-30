@@ -13,7 +13,7 @@ Chisel Menu lets you access a remote TCP service through a local address on your
 <details>
 <summary>Install Chisel Menu on your Mac</summary>
 
-**[Download Chisel Menu v1.7.2 (DMG)](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.2/ChiselMenu-1.7.2-macOS-arm64.dmg)** · [Latest release](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[Download Chisel Menu v1.7.3 (DMG)](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.3/ChiselMenu-1.7.3-macOS-arm64.dmg)** · [Latest release](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **Apple Silicon (arm64) only.** Requires macOS 14 or later.
 
@@ -46,7 +46,7 @@ Suppose a TCP service runs on port `9000` on your Chisel server. By default, you
 <details>
 <summary>Set up Chisel on a new Linux server</summary>
 
-1. In **Add Tunnel**, choose **Set Up Server…** and confirm the remote service port.
+1. In **Add Tunnel**, open **Set Up Server…**. Choose **Linux (systemd)**, **Docker**, or **Docker Compose** and confirm the remote service port. Both Docker options use the Linux host network so Chisel can reach services on `127.0.0.1` on the host.
 2. Click **Copy Command** and run the command on the Linux server.
 3. Copy the entire line starting with `CHISEL1:` and click **Paste Result** in Chisel Menu. This fills in the credentials and fingerprint. **Keep the line private. It contains the password.**
 4. Enter a tunnel name and the server URL your Mac can reach, then click **Save and Connect**.

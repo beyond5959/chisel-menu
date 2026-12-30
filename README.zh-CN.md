@@ -13,7 +13,7 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 <details>
 <summary>在 Mac 上安装 Chisel Menu</summary>
 
-**[下载 Chisel Menu v1.7.2 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.2/ChiselMenu-1.7.2-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[下载 Chisel Menu v1.7.3 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.3/ChiselMenu-1.7.3-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **仅支持 Apple Silicon（arm64）**，需要 macOS 14 或更高版本。
 
@@ -46,7 +46,7 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 <details>
 <summary>在新的 Linux 服务器上配置 Chisel</summary>
 
-1. 在「添加隧道」中点击「一键配置服务器…」，确认远程服务端口。
+1. 在「添加隧道」中点击「一键配置服务器…」，选择「Linux 原生」「Docker」或「Docker Compose」，确认远程服务端口。两种容器部署均使用 Host 网络，可直接访问 Linux 宿主机上监听 `127.0.0.1` 的服务。
 2. 点击「复制配置命令」，在 Linux 服务器上执行该命令。
 3. 复制输出中以 `CHISEL1:` 开头的完整一行，回到 Chisel Menu 点击「粘贴配置结果」，即可自动填入用户名、密码和指纹。**这行内容包含密码，请勿分享。**
 4. 填写隧道名称和 Mac 可以访问的 Chisel 服务地址，点击「保存并连接」。

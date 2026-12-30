@@ -1,6 +1,27 @@
 import Foundation
 
 struct ServerSetup: Equatable {
+    enum Deployment: String, CaseIterable {
+        case systemd, docker, compose
+
+        var title: String {
+            switch self {
+            case .systemd: return L("setup.native")
+            case .docker: return "Docker"
+            case .compose: return "Docker Compose"
+            }
+        }
+
+        var requirements: String {
+            switch self {
+            case .systemd: return L("setup.requires")
+            case .docker: return L("setup.requiresDocker")
+            case .compose: return L("setup.requiresCompose")
+            }
+        }
+    }
+
+    var deployment: Deployment = .systemd
     var target: String
     var port: String
     var bind = ""
@@ -46,14 +67,24 @@ struct ServerSetup: Equatable {
     func command(script: String? = Self.script, language: AppLanguage = .selected()) throws -> String {
         if let issue { throw Problem(issue) }
         let marker = "messages = {}  # Localized by Chisel Menu"
-        guard let script, script.contains(marker) else { throw Problem(L("error.missingScript")) }
+        let backend = deployment == .systemd ? "setup-systemd" : "setup-docker"
+        let insertion = "# Selected deployment backend"
+        guard let script, script.contains(marker), script.contains(insertion),
+              let url = Bundle.main.url(forResource:backend, withExtension:"py"),
+              let installer = try? String(contentsOf:url, encoding:.utf8) else {
+            throw Problem(L("error.missingScript"))
+        }
         // Only static translations enter the script. JSON quotes keep text separate from Python code.
-        let keys = ["detect", "address", "download", "checksum", "startup", "verify", "conflict",
-                    "existing", "started", "sensitive", "platform", "terminal", "systemd", "port", "remote", "failed"]
+        let common = ["detect", "address", "conflict", "existing", "sensitive", "platform", "terminal", "port", "remote", "failed"]
+        let keys = common + (deployment == .systemd
+            ? ["download", "checksum", "startup", "systemd", "verify", "started"]
+            : ["docker", "compose", "composeFile", "image", "containerVerify", "containerStarted", "cleanup"])
         let locale = language.resolved()
         let messages = Dictionary(uniqueKeysWithValues:keys.map { ($0,locale.text("installer." + $0)) })
         let data = try JSONSerialization.data(withJSONObject:messages,options:[.sortedKeys,.prettyPrinted,.withoutEscapingSlashes])
-        let body = script.clean.replacingOccurrences(of:marker,with:"messages = " + String(decoding:data,as:UTF8.self))
+        let body = script.clean
+            .replacingOccurrences(of:marker, with:"messages = " + String(decoding:data,as:UTF8.self))
+            .replacingOccurrences(of:insertion, with:"DEPLOYMENT = \"\(deployment.rawValue)\"\n" + installer.clean)
         // Only allow-listed tokens can reach the command line. A quoted delimiter disables shell expansion.
         let ip = bind.clean.isEmpty ? "auto" : bind.clean
         return """

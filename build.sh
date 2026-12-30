@@ -14,6 +14,7 @@ copy_localizations() {
 }
 if [[ "${1-}" == "test" ]]; then
   copy_localizations .build
+  cp Resources/setup-*.py .build/
   swiftc "${flags[@]}" Sources/Localization.swift Sources/Core.swift Sources/ServerSetup.swift Sources/Updates.swift Sources/UpdateInstaller.swift \
     Tests/UpdateTests.swift Tests/LocalizationTests.swift Tests/ServerSetupTests.swift Tests/CoreTests.swift Tests/ProfileTests.swift -o .build/test
   .build/test
@@ -28,7 +29,7 @@ if [[ ! -f .build/AppIcon.icns || Tools/Icon.swift -nt .build/AppIcon.icns ]]; t
   iconutil -c icns .build/AppIcon.iconset -o .build/AppIcon.icns
 fi
 copy_localizations "$app/Contents/Resources"
-cp Resources/setup-server.py .build/AppIcon.icns "$app/Contents/Resources/"
+cp Resources/setup-*.py .build/AppIcon.icns "$app/Contents/Resources/"
 swiftc "${flags[@]}" Sources/*.swift -o "$app/Contents/MacOS/ChiselMenu"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"

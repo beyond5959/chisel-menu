@@ -184,6 +184,11 @@
 "setup.copy" = "Copy Command";
 "setup.copyError" = "Could not copy to the clipboard. Try again.";
 "setup.copyResult" = "3   Copy the entire line starting with CHISEL1:";
+"setup.deployment" = "Deployment";
+"setup.native" = "Linux (systemd)";
+"setup.containerHelp" = "Run over SSH to create credentials and start Chisel. Host networking lets Chisel reach the host’s local services. Docker restarts it unless you stop it manually.";
+"setup.requiresDocker" = "Requires sudo, Python 3.8+ and Docker Engine on Linux. Auto-detection uses the ip command.";
+"setup.requiresCompose" = "Requires sudo, Python 3.8+, Docker Engine and the Docker Compose plugin on Linux. Auto-detection uses the ip command.";
 "setup.example" = "If the HTTPS gateway forwards port 443 to Chisel on port 8080, enter 8080 here.";
 "setup.fill" = "Fill in credentials and fingerprint";
 "setup.imported" = "Imported credentials and fingerprint for %@:%@. Check the server URL.";
@@ -250,6 +255,13 @@
 "installer.address" = "Use a private IPv4 address or 127.0.0.1.";
 "installer.checksum" = "The release failed SHA-256 verification.";
 "installer.conflict" = "Chisel and the remote service cannot share the same listening address and port.";
+"installer.docker" = "Docker Engine is unavailable. Install Docker and start the local daemon.";
+"installer.composeFile" = "Compose file saved to {}";
+"installer.compose" = "Install the Docker Compose plugin (docker compose) and try again.";
+"installer.image" = "Checking the Chisel {} image by digest…";
+"installer.containerVerify" = "Container startup or fingerprint verification failed. Check Docker and the listen address.";
+"installer.containerStarted" = "Container {} started on {}:{} → {} (Host network, restart unless stopped).";
+"installer.cleanup" = "Cleanup was incomplete. Check Docker and {} before retrying.";
 "installer.detect" = "Unable to select a single private address. Specify a listen IP in Chisel Menu.";
 "installer.download" = "Downloading and verifying Chisel {} ({})…";
 "installer.existing" = "{} already exists. Settings are unchanged. Choose another port.";

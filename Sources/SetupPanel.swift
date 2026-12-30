@@ -42,6 +42,11 @@ struct SetupPanel: View {
     private var fields: some View {
         Form {
             Section {
+                Picker(L("setup.deployment"), selection:$setup.deployment) {
+                    ForEach(ServerSetup.Deployment.allCases, id:\.self) { method in
+                        Text(method.title).tag(method)
+                    }
+                }.pickerStyle(.segmented)
                 TextField(L("ports.remote"), text:$setup.port, prompt:Text(L("ports.remoteHint")))
                 DisclosureGroup {
                     TextField(L("setup.bind"), text:$setup.bind, prompt:Text(L("setup.autoIPv4")))
@@ -69,12 +74,12 @@ struct SetupPanel: View {
                     Spacer()
                     Button(L("setup.preview")) { preview = true }.disabled(setup.issue != nil)
                 }
-                Text(L("setup.runHelp"))
+                Text(setup.deployment == .systemd ? L("setup.runHelp") : L("setup.containerHelp"))
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             } header: {
                 Text(L("setup.run"))
             } footer: {
-                Text(L("setup.requires"))
+                Text(setup.deployment.requirements)
             }
             Section {
                 HStack {
@@ -103,6 +108,7 @@ struct SetupPanel: View {
             HStack(spacing:10) {
                 Image(systemName:"terminal").font(.title2).foregroundStyle(.tint)
                 Text(preview ? L("setup.previewTitle") : L("setup.title")).font(.title3.weight(.semibold))
+                if preview { Text(setup.deployment.title).foregroundStyle(.secondary) }
                 Spacer()
             }.padding(EdgeInsets(top:18,leading:22,bottom:14,trailing:22))
             Divider()
@@ -130,7 +136,7 @@ struct SetupPanel: View {
                 }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                     .disabled(setup.issue != nil)
             }.padding(.horizontal,20).frame(minHeight:58)
-        }.frame(width:550,height:610)
+        }.frame(width:570,height:650)
             .onChange(of:setup) { _,_ in copied = false; error = "" }
     }
 }

@@ -184,6 +184,11 @@
 "setup.copy" = "复制配置命令";
 "setup.copyError" = "无法写入剪贴板，请重试。";
 "setup.copyResult" = "3   复制终端输出中以 CHISEL1: 开头的整行";
+"setup.deployment" = "部署方式";
+"setup.native" = "Linux 原生";
+"setup.containerHelp" = "在 SSH 终端执行命令，生成凭据并启动 Chisel。容器使用 Host 网络，可访问宿主机本地服务。Docker 启动后会自动恢复容器，手动停止的除外。";
+"setup.requiresDocker" = "需要 sudo、Python 3.8+ 和 Linux 上的 Docker Engine。自动检测地址需要 ip 命令。";
+"setup.requiresCompose" = "需要 sudo、Python 3.8+、Docker Engine 和 Docker Compose 插件。自动检测地址需要 ip 命令。";
 "setup.example" = "如果 HTTPS 网关将 443 转发到 Chisel 的 8080 端口，这里填 8080。";
 "setup.fill" = "自动填入用户名、密码和服务端指纹";
 "setup.imported" = "已导入 %@:%@ 的认证和指纹，请核对服务地址。";
@@ -250,6 +255,13 @@
 "installer.address" = "请使用内网 IPv4 或 127.0.0.1";
 "installer.checksum" = "发布包 SHA-256 校验失败";
 "installer.conflict" = "Chisel 与远程服务不能监听同一地址的同一端口";
+"installer.docker" = "Docker Engine 不可用，请安装 Docker 并启动本机 Docker 服务。";
+"installer.composeFile" = "Compose 配置文件已保存到 {}";
+"installer.compose" = "请安装 Docker Compose 插件（docker compose）后重试。";
+"installer.image" = "正在按镜像摘要检查 Chisel {}…";
+"installer.containerVerify" = "容器启动或指纹校验失败，请检查 Docker 和监听地址。";
+"installer.containerStarted" = "容器 {} 已启动，{}:{} → {}（Host 网络，除非手动停止，否则自动重启）。";
+"installer.cleanup" = "清理未完成，请检查 Docker 和 {} 后重试。";
 "installer.detect" = "无法确定唯一内网地址，请在 Chisel Menu 指定监听 IP";
 "installer.download" = "正在下载并校验 Chisel {} ({})…";
 "installer.existing" = "{} 已存在，未改动原配置。请选择其他端口";

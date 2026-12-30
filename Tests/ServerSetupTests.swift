@@ -7,6 +7,7 @@ func testServerSetup() throws {
     let draft = Profile(name:"private label",server:"https://gateway.invalid:6443",local:"19000",
                         user:"private user",fingerprint:"private key")
     var s = ServerSetup(draft)
+    precondition(s.deployment == .systemd)
     precondition(s.port == "9000" && s.listen == "8080")
     precondition(s.port == ServerSetup(Profile.newTunnel()).port)
     let script = try String(contentsOfFile:"Resources/setup-server.py",encoding:.utf8)
@@ -14,10 +15,22 @@ func testServerSetup() throws {
     precondition(command.hasPrefix("sudo /usr/bin/python3 -I - auto 8080 127.0.0.1 9000 <<'CHISEL_MENU'\n"))
     precondition(![draft.name, draft.server, draft.local, draft.user, draft.fingerprint].contains(where:command.contains))
     try (command + "\n").write(toFile:".build/setup-command.sh",atomically:true,encoding:.utf8)
-    for language in [AppLanguage.chinese, .english] {
-        let output = try s.command(script:script,language:language)
-        precondition(output.split(separator:"\n").first == command.split(separator:"\n").first)
-        try (output + "\n").write(toFile:".build/setup-\(language.rawValue).sh",atomically:true,encoding:.utf8)
+    for method in ServerSetup.Deployment.allCases {
+        var setup = s
+        setup.deployment = method
+        precondition(setup != s || method == .systemd)
+        for language in [AppLanguage.chinese, .english] {
+            let output = try setup.command(script:script,language:language)
+            precondition(output.split(separator:"\n").first == command.split(separator:"\n").first)
+            precondition(output.contains("DEPLOYMENT = \"\(method.rawValue)\""))
+            precondition(output.contains("systemctl") == (method == .systemd))
+            precondition(output.contains("docker.io/jpillora/chisel") == (method != .systemd))
+            precondition(![draft.name, draft.server, draft.local, draft.user, draft.fingerprint].contains(where:output.contains))
+            let file = ".build/setup-\(method.rawValue)-\(language.rawValue).sh"
+            try (output + "\n").write(toFile:file,atomically:true,encoding:.utf8)
+        }
+        setup.listen = "8000;exit"
+        rejects { _ = try setup.command(script:script) }
     }
     let service = Profile(local:"19000",port:"9100")
     let forwarded = try ServerSetup(service.resolvedPorts(customLocal:true)).command(script:script)
@@ -51,8 +64,12 @@ func testServerSetup() throws {
         return "CHISEL1:" + (try JSONSerialization.data(withJSONObject:record)).base64EncodedString()
     }
     let valid = try token()
-    let res = try s.parse(valid + "\n")
-    precondition(res.password == secret && res.fingerprint == pin)
+    for method in ServerSetup.Deployment.allCases {
+        var setup = s
+        setup.deployment = method
+        let res = try setup.parse(valid + "\n")
+        precondition(res.password == secret && res.fingerprint == pin)
+    }
     for bad in ["", "CHISEL1:{}",valid + "x",try token(target:"127.0.0.1:80"), try token(user:"other"),
                 try token(pass:"short"), try token(fingerprint:"x")] {
         rejects { _ = try s.parse(bad) }
