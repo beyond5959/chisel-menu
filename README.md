@@ -1,45 +1,75 @@
-# Chisel Menu
+<p align="right">
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-**English** · [简体中文](./README.zh-CN.md) · [MIT License](./LICENSE)
-
-Chisel Menu manages [Chisel](https://github.com/jpillora/chisel) tunnels from the macOS menu bar. Access remote services through local addresses on your Mac. Group several services in one tunnel to connect or disconnect them together.
+<h1 align="center">
+  <img src="./docs/app-icon.png" width="88" alt=""><br>
+  Chisel Menu
+</h1>
 
 <p align="center">
-  <a href="./docs/screenshots/menu-en.png"><img src="./docs/screenshots/menu-en.png" width="448" alt="Chisel Menu in light mode with a two-rule tunnel, a TCP connection and a stopped SOCKS5 proxy"></a>
+  <img src="https://img.shields.io/badge/Platform-macOS-black.svg" alt="Platform: macOS">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 <p align="center">
+  A macOS menu bar app for <a href="https://github.com/jpillora/chisel">Chisel</a> tunnels.<br>
+  Access multiple remote services through one tunnel, each at its own local address.
+</p>
+
+<p align="center">
+  <strong><a href="https://github.com/beyond5959/chisel-menu/releases/latest">Download for macOS</a></strong>
+</p>
+
+<p align="center">
+  <a href="./docs/screenshots/menu-en.png"><img src="./docs/screenshots/menu-en.png" width="448" alt="Three tunnels in the menu bar. Dev Stack and Web Preview are connected, and Local Proxy is stopped."></a>
+  <br>
   <a href="./docs/screenshots/add-tunnel-en.png">Add Tunnel</a> ·
-  <a href="./docs/screenshots/forwarding-rules-en.png">Forwarding Rules</a> ·
-  <a href="./docs/screenshots/server-setup-en.png">Server Setup</a> ·
-  <a href="./docs/screenshots/settings-en.png">General Settings</a>
+  <a href="./docs/screenshots/forwarding-rules-en.png">Rules</a> ·
+  <a href="./docs/screenshots/server-setup-en.png">Server</a> ·
+  <a href="./docs/screenshots/settings-en.png">Settings</a>
 </p>
 
 ## Install
 
-Requires macOS 14 or later.
+Requires macOS 14 or later. The DMG is for Macs with Apple silicon.
 
-1. Download [Chisel for macOS](https://github.com/jpillora/chisel/releases/latest), extract the binary to `~/.local/bin/chisel` and make sure it’s executable.
-2. Download the Apple Silicon DMG from the [Chisel Menu release page](https://github.com/beyond5959/chisel-menu/releases/latest). Open it and drag Chisel Menu to Applications.
+1. Download and open the [Chisel Menu DMG](https://github.com/beyond5959/chisel-menu/releases/latest). Drag Chisel Menu to Applications.
+2. On the [Chisel client release page](https://github.com/jpillora/chisel/releases/latest), download the file ending in `darwin_arm64.gz`. Rename the extracted file to `chisel`, then run these commands from its folder in Terminal.
 
-## Connect to a remote service
+   ```sh
+   mkdir -p ~/.local/bin
+   install -m 755 ./chisel \
+     ~/.local/bin/chisel
+   ```
 
-Suppose a TCP service listens on `127.0.0.1:9000` on your Chisel server.
+## Create your first tunnel
+
+Suppose a web app on your Chisel server listens on `127.0.0.1:9000`. This tunnel lets you open it in your Mac’s browser.
 
 1. Open Chisel Menu, click the chain-link icon in the menu bar and choose **Add Tunnel**.
-2. Enter a name and your Chisel server URL (e.g. `https://tunnel.example.com`). Add credentials and the server fingerprint if required.
-3. Under **Forwarding rules**, select TCP, keep the target address at `127.0.0.1` and set **Target Port** to `9000`. To include another service, click **Add Rule**.
-4. Click **Save and Connect**. Once connected, use `127.0.0.1:9000` on your Mac to reach the remote service. For multiple rules, open **Details** to copy each address.
+2. In **Connection**, name the tunnel and enter your Chisel server URL (e.g. `https://tunnel.example.com`). Add credentials and the server fingerprint if needed.
+3. In **Forwarding rules**, choose **TCP** and **Mac → Server**. Set the target to `127.0.0.1` and **Target Port** to `9000`.
+4. Click **Save and Connect**. When the status reads **Connected**, open `http://127.0.0.1:9000` on your Mac.
 
-If the local port is busy, enable **Use a Different Listening Port**, choose a free port such as `19000` and connect to `127.0.0.1:19000` instead.
+**Need another service?** Before saving, click **Add Rule** to share the tunnel. Once connected, click **Forwarding rules** in the menu bar panel to copy each service’s address.
 
-### Need a Chisel server?
+<details>
+<summary>What if the port is already in use on my Mac?</summary>
 
-After configuring your rules, return to **Connection**, click **Set Up Server…** and choose Linux (systemd), Docker or Docker Compose.
+Turn on **Use a Different Listening Port** and choose a free port such as `19000`. Keep the server’s target port at `9000` and use `http://127.0.0.1:19000` on your Mac.
 
-1. Click **Copy Command** and run it in a terminal on a new Linux server.
-2. Copy the entire output line starting with `CHISEL1:`, then click **Paste Result** in Chisel Menu. **Keep this line private. It contains the password.**
-3. Enter the Chisel server URL your Mac can reach and click **Save and Connect**.
+</details>
+
+<details>
+<summary>Need a Chisel server? Set one up on Linux</summary>
+
+1. Add a tunnel, configure your forwarding rules, then return to **Connection** and click **Set Up Server…**.
+2. Choose Linux (systemd), Docker or Docker Compose. Click **Copy Command** and run it in a terminal on a new Linux server.
+3. Copy the entire output line starting with `CHISEL1:`, then click **Paste Result** in Chisel Menu. **Keep this line private. It contains the password.**
+4. Enter the Chisel server URL your Mac can reach and click **Save and Connect**.
+
+</details>
 
 ## More features
 
@@ -47,7 +77,8 @@ After configuring your rules, return to **Connection**, click **Set Up Server…
 - SOCKS5, UDP ASSOCIATE and foreground `stdio` connections
 - Upstream proxies, custom headers, SNI and mutual TLS
 - Connect at login, keepalives and automatic retries
-- Connection status, latency, logs and app updates
+- Connection status, latency, live logs and app updates
+- English and Simplified Chinese, with system, light and dark appearance options
 
 ## Build from source
 
@@ -57,4 +88,4 @@ Install Xcode Command Line Tools, then run this command from the project root.
 ./build.sh
 ```
 
-Drag `.build/ChiselMenu.app` to Applications.
+Drag the resulting `.build/ChiselMenu.app` to Applications.
