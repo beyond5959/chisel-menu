@@ -1,0 +1,80 @@
+# Chisel Menu
+
+**English** | [简体中文](./README.zh-CN.md)
+
+Chisel Menu lets you access a remote TCP service through a local address on your Mac. Set up a tunnel once, then connect, disconnect, or copy its address from the macOS menu bar.
+
+<p align="center">
+  <a href="./docs/screenshots/menu-en.png"><img src="./docs/screenshots/menu-en.png" width="40%" align="middle" alt="Chisel Menu showing two connected tunnels, their local addresses, and a stopped tunnel"></a>
+  <a href="./docs/screenshots/add-tunnel-en.png"><img src="./docs/screenshots/add-tunnel-en.png" width="26%" align="middle" alt="Add Tunnel with TCP Demo forwarding local port 9000 to remote port 9000"></a>
+  <a href="./docs/screenshots/server-setup-en.png"><img src="./docs/screenshots/server-setup-en.png" width="29%" align="middle" alt="Set Up Chisel Server with remote port 9000 and the Copy Command and Paste Result buttons"></a>
+</p>
+
+<details>
+<summary>Install Chisel Menu on your Mac</summary>
+
+Chisel Menu requires macOS 14 or later. Install the [Chisel client](https://github.com/jpillora/chisel/releases) at `~/.local/bin/chisel`, then open `ChiselMenu.app`.
+
+If you have the source code, follow the [build instructions](#build-from-source).
+
+</details>
+
+## Connect to a remote service
+
+Suppose a TCP service runs on port `9000` on your Chisel server. By default, your Mac uses the same port.
+
+1. Click the chain-link icon in the menu bar and choose **Add Tunnel**.
+2. Fill in the three fields using your own server URL and service port.
+
+   | Field | Example |
+   | --- | --- |
+   | Name | `TCP Demo` |
+   | Server URL | `https://tunnel.example.com` |
+   | Remote Service Port | `9000` |
+
+3. Enter your Chisel credentials and server fingerprint if required. Click **Save and Connect**.
+4. When the tunnel shows **Connected**, click `127.0.0.1:9000` to copy it. Paste that address into the app you use to access the service.
+
+**Port already in use?** Turn on **Use a Custom Local Port** and choose a free port, such as `19000`. Connect to `127.0.0.1:19000` on your Mac. The remote service stays on port `9000`.
+
+<details>
+<summary>Set up Chisel on a new Linux server</summary>
+
+1. In **Add Tunnel**, choose **Set Up Server…** and confirm the remote service port.
+2. Click **Copy Command** and run the command on the Linux server.
+3. Copy the entire line starting with `CHISEL1:` and click **Paste Result** in Chisel Menu. This fills in the credentials and fingerprint. **Keep the line private. It contains the password.**
+4. Enter a tunnel name and the server URL your Mac can reach, then click **Save and Connect**.
+
+</details>
+
+## Manage your tunnels
+
+- **Stop a tunnel** by clicking **Disconnect**. Quitting Chisel Menu leaves active tunnels running.
+- **Connect automatically** by turning on **Connect at Login** for the tunnels you use regularly.
+- **Edit, duplicate, or delete** a tunnel from its **…** menu. If a connection fails, choose **View Log…** there.
+
+## Build from source
+
+Use macOS 14 or later with Xcode Command Line Tools. If the tools are missing, run `xcode-select --install` and finish the installation first.
+
+From the project root, run the build script.
+
+```sh
+./build.sh
+```
+
+The script compiles the Swift code for your Mac’s architecture, bundles the icon and language resources, then signs and verifies `.build/ChiselMenu.app` for local use.
+
+To run the optional Swift and Python tests, use `./build.sh test`.
+
+### Install and launch
+
+For a first installation, copy the app to your Applications folder and open it.
+
+```sh
+mkdir -p "$HOME/Applications"
+ditto .build/ChiselMenu.app "$HOME/Applications/ChiselMenu.app"
+open "$HOME/Applications/ChiselMenu.app"
+```
+
+Install the [Chisel client](https://github.com/jpillora/chisel/releases) separately at `~/.local/bin/chisel` before connecting a tunnel.

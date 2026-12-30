@@ -1,0 +1,241 @@
+
+/* action */
+"action.add" = "Add Tunnel";
+"action.addMenu" = "Add Tunnel…";
+"action.back" = "Back";
+"action.cancel" = "Cancel";
+"action.close" = "Close";
+"action.closeWindow" = "Close Window";
+"action.configFolder" = "Open Config Folder";
+"action.connect" = "Connect";
+"action.connectName" = "Connect %@";
+"action.copy" = "Copy";
+"action.copyAddress" = "Copy Local Address";
+"action.cut" = "Cut";
+"action.delete" = "Delete";
+"action.deleteMenu" = "Delete Tunnel…";
+"action.deleteName" = "Delete %@";
+"action.deleteShort" = "Delete…";
+"action.details" = "Details";
+"action.detailsMenu" = "Tunnel Details…";
+"action.disconnect" = "Disconnect";
+"action.disconnectLong" = "Disconnect";
+"action.disconnectName" = "Disconnect %@";
+"action.done" = "Done";
+"action.duplicate" = "Duplicate Tunnel…";
+"action.edit" = "Edit";
+"action.editMenu" = "Edit Tunnel…";
+"action.editTunnel" = "Edit Tunnel";
+"action.logs" = "Log";
+"action.logsMenu" = "View Log…";
+"action.more" = "More Actions";
+"action.moreName" = "More actions for %@";
+"action.paste" = "Paste";
+"action.quit" = "Quit Chisel Menu";
+"action.reconnect" = "Reconnect";
+"action.redo" = "Redo";
+"action.save" = "Save";
+"action.saveChanges" = "Save Changes";
+"action.saveConnect" = "Save and Connect";
+"action.selectAll" = "Select All";
+"action.settings" = "Settings";
+"action.undo" = "Undo";
+"action.viewLog" = "View Log";
+
+/* auth */
+"auth.help" = "Enter your Chisel credentials. Only your Mac account can read the credentials file.";
+"auth.hint" = "Chisel password";
+"auth.keep" = "Leave blank to keep the current password";
+"auth.password" = "Password";
+"auth.reenter" = "Re-enter your password";
+"auth.remove" = "Remove the saved tunnel credentials";
+"auth.title" = "Tunnel Authentication";
+"auth.user" = "Username";
+"auth.userHint" = "Leave blank for no authentication";
+
+/* cli */
+"cli.help" = "Available actions: start, stop, restart, status";
+"cli.invalid" = "Invalid command arguments.";
+
+/* delete */
+"delete.message" = "This will disconnect %@ and remove its local settings, credentials and log. The server will stay unchanged.";
+"delete.title" = "Delete “%@”?";
+
+/* details */
+"details.address" = "Local Address";
+"details.configured" = "Configured";
+"details.login" = "Connect at Login";
+"details.manager" = "Managed By";
+"details.off" = "Off";
+"details.on" = "On";
+"details.remote" = "Remote Service Address";
+"details.status" = "Status";
+"details.unset" = "Not Set";
+
+/* editor */
+"editor.connect" = "Connect After Saving";
+"editor.login" = "Connect at Login";
+"editor.name" = "Name";
+"editor.nameHint" = "e.g. TCP Demo";
+"editor.pin" = "Server Fingerprint";
+"editor.pinHelp" = "Get the fingerprint from trusted server logs. Required for HTTP and WS.";
+"editor.pinHint" = "SHA-256 (recommended)";
+"editor.reconnect" = "Saving will reconnect the tunnel and interrupt active connections.";
+"editor.server" = "Server URL";
+"editor.serverSection" = "Chisel Server";
+"editor.setup" = "Set Up Server…";
+"editor.unchanged" = "Changing the name or login setting keeps the tunnel connected.";
+
+/* error */
+"error.authFormat" = "Invalid credentials file format.";
+"error.authMismatch" = "The saved username does not match the credentials.";
+"error.authPermissions" = "Check the owner and permissions of client.auth. Only your account should have access.";
+"error.busy" = "Another app is using local port %@. Choose a different local port.";
+"error.changed" = "Settings changed. Refresh and try again.";
+"error.credentials" = "Check the username and password for invalid characters.";
+"error.directory" = "Invalid configuration folder.";
+"error.duplicateName" = "A tunnel with this name already exists. Choose another name.";
+"error.exists" = "This configuration already exists. Refresh the list.";
+"error.id" = "Invalid tunnel identifier.";
+"error.launchFile" = "Launch file missing. Check the tunnel settings.";
+"error.launchctl" = "launchctl %@ failed · %@";
+"error.listenAddress" = "Enter a private IPv4 address or 127.0.0.1, or leave blank for automatic detection.";
+"error.listenPort" = "Enter a listen port from 1024 to 65535.";
+"error.localPort" = "Enter a local port from 1 to 65535.";
+"error.mismatch" = "The result does not match the Chisel listener or remote service. Check the settings and try again.";
+"error.missing" = "Could not find %@";
+"error.missingScript" = "The setup script is missing. Reinstall Chisel Menu.";
+"error.name" = "Enter a tunnel name of up to 56 characters.";
+"error.occupied" = "Port %@ is in use. The tunnel could not start.";
+"error.password" = "Enter the Chisel password for the new server, username or fingerprint.";
+"error.pin" = "Enter a 44-character Base64 SHA-256 fingerprint ending in =.";
+"error.pinRequired" = "HTTP and WS connections require a server fingerprint.";
+"error.process" = "Could not check the tunnel process. Try again later.";
+"error.profile" = "The profile identifier does not match.";
+"error.reenter" = "Re-enter the Chisel password.";
+"error.remotePort" = "Enter a remote service port from 1 to 65535.";
+"error.reopen" = "Settings changed. Reopen the editor.";
+"error.result" = "Copy the entire line starting with CHISEL1: from the terminal.";
+"error.rollback" = "%@ · Restore failed: %@";
+"error.samePort" = "Chisel and the remote service cannot share the same listening address and port.";
+"error.sandbox" = "launchctl is disabled in an isolated folder.";
+"error.savedAddress" = "Invalid saved service address. Add the tunnel again.";
+"error.start" = "Could not start Chisel. Check %@";
+"error.symlink" = "Linked configuration folders are unsupported.";
+"error.timeout" = "Timed out while stopping. Refresh and try again.";
+"error.url" = "Enter a full HTTP(S) or WS(S) server URL. Enter credentials separately.";
+"error.user" = "Enter a username with the password.";
+
+/* language */
+"language.system" = "System Default";
+
+/* logs */
+"logs.empty" = "No log entries yet";
+"logs.filter" = "Filter log";
+"logs.finder" = "Show in Finder";
+"logs.follow" = "Follow Tail";
+"logs.live" = "Live Updates";
+"logs.noResults" = "No matching log entries";
+"logs.tail" = "Last 64 KB";
+
+/* menu */
+"menu.accessibility" = "Chisel Tunnels";
+"menu.empty" = "Add your first Chisel tunnel";
+"menu.noResults" = "No matching tunnels";
+"menu.quitHelp" = "Quit Chisel Menu and keep tunnels running";
+"menu.quitLabel" = "Quit Chisel Menu";
+"menu.refresh" = "Refresh tunnel status";
+"menu.search" = "Search names, hosts or ports";
+"menu.settingsHelp" = "Language, login and tunnel settings";
+"menu.summary" = "%@ / %@ connected";
+"menu.tooltip" = "Chisel · %@/%@ connected";
+
+/* notice */
+"notice.copied" = "Copied %@";
+"notice.refreshed" = "Refreshed";
+
+/* ports */
+"ports.conflict" = "Port %@ is in use by “%@”. Choose a different local port.";
+"ports.custom" = "Use a Custom Local Port";
+"ports.enableCustom" = "Port %@ is in use by “%@”. Enable a custom local port.";
+"ports.free" = "Choose an available port on this Mac.";
+"ports.help" = "Enter the port the TCP service listens on, such as 9000.";
+"ports.savedAddress" = "Keeping the saved remote address %@";
+"ports.local" = "Local Port";
+"ports.localHint" = "e.g. 19000";
+"ports.preview" = "Local %@ → remote TCP port %@";
+"ports.remote" = "Remote Service Port";
+"ports.remoteHint" = "e.g. 9000";
+"ports.same" = "Both ports match by default. Choose a custom local port if needed.";
+"ports.title" = "TCP Forwarding";
+
+/* settings */
+"settings.independent" = "Tunnels run independently and stay connected when you quit Chisel Menu.";
+"settings.language" = "Language";
+"settings.login" = "Open Chisel Menu at Login";
+"settings.tunnels" = "Manage Tunnels";
+
+/* setup */
+"setup.auto" = "Automatic";
+"setup.autoIPv4" = "Detect Private IPv4 Automatically";
+"setup.bind" = "Listen Address";
+"setup.confirm" = "1   Confirm the remote service";
+"setup.copied" = "Copied. Run it on the server.";
+"setup.copy" = "Copy Command";
+"setup.copyError" = "Could not copy to the clipboard. Try again.";
+"setup.copyResult" = "3   Copy the entire line starting with CHISEL1:";
+"setup.example" = "If the HTTPS gateway forwards port 443 to Chisel on port 8080, enter 8080 here.";
+"setup.fill" = "Fill in credentials and fingerprint";
+"setup.imported" = "Imported credentials and fingerprint for %@:%@. Check the server URL.";
+"setup.listener" = "Chisel Listener Settings";
+"setup.paste" = "Paste Result";
+"setup.port" = "Chisel Listen Port";
+"setup.preview" = "Preview Command…";
+"setup.previewTitle" = "Server Setup Command";
+"setup.replace" = "Replace and Import";
+"setup.replacePrompt" = "Replace the credentials and fingerprint in this draft?";
+"setup.requires" = "Requires sudo, Python 3.8+, systemd 247+ and GitHub access. Automatic address detection requires the ip command.";
+"setup.run" = "2   Run the command on Linux";
+"setup.runHelp" = "Run this over SSH to verify and install Chisel, create credentials, start it and enable it at boot. Existing services, gateways and firewalls stay unchanged.";
+"setup.savedScope" = "Keeping %@ as the remote address. Only the specified port is allowed.";
+"setup.scope" = "Only this TCP port on the Chisel server is allowed. Enter the port your service uses, such as 9000.";
+"setup.sensitive" = "This line contains a password. Keep it private. The clipboard is cleared after import.";
+"setup.title" = "Set Up Chisel Server";
+"setup.unavailable" = "Could not load the command.";
+
+/* state */
+"state.connected" = "Connected";
+"state.connecting" = "Connecting";
+"state.error" = "Needs Attention";
+"state.latency" = "Handshake latency measured by Chisel when it last connected";
+"state.opening" = "Establishing a connection…";
+"state.stopped" = "Stopped";
+"state.unreadable" = "Could not read the launchd job.";
+"state.waiting" = "Waiting for macOS to start the job.";
+
+/* tunnel */
+"tunnel.copyName" = "%@ Copy";
+
+/* window */
+"window.delete" = "Delete Tunnel";
+"window.details" = "%@ · Tunnel Details";
+"window.logs" = "%@ · Connection Log";
+"window.settings" = "Chisel Menu Settings";
+
+/* Linux server setup */
+"installer.address" = "Use a private IPv4 address or 127.0.0.1.";
+"installer.checksum" = "The release failed SHA-256 verification.";
+"installer.conflict" = "Chisel and the remote service cannot share the same listening address and port.";
+"installer.detect" = "Unable to select a single private address. Specify a listen IP in Chisel Menu.";
+"installer.download" = "Downloading and verifying Chisel {} ({})…";
+"installer.existing" = "{} already exists. Settings are unchanged. Choose another port.";
+"installer.failed" = "Setup failed: {}";
+"installer.platform" = "Run as an administrator on x86_64 or ARM64 Linux.";
+"installer.port" = "Invalid port.";
+"installer.remote" = "Invalid remote service address.";
+"installer.sensitive" = "Copy only the next line into Chisel Menu. It contains a password. Keep it private.";
+"installer.started" = "Started and enabled at boot: {}  {}:{} → {}";
+"installer.startup" = "No startup records found for the new service.";
+"installer.systemd" = "Requires systemd 247 or later.";
+"installer.terminal" = "Use a trusted terminal to keep credentials out of logs.";
+"installer.verify" = "Service startup or fingerprint verification failed. Check the system journal.";

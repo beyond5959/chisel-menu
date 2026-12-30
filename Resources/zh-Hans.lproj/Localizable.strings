@@ -1,0 +1,241 @@
+
+/* action */
+"action.add" = "添加隧道";
+"action.addMenu" = "添加隧道…";
+"action.back" = "返回";
+"action.cancel" = "取消";
+"action.close" = "关闭";
+"action.closeWindow" = "关闭窗口";
+"action.configFolder" = "打开配置目录";
+"action.connect" = "连接";
+"action.connectName" = "连接 %@";
+"action.copy" = "复制";
+"action.copyAddress" = "复制本地地址";
+"action.cut" = "剪切";
+"action.delete" = "删除";
+"action.deleteMenu" = "删除隧道…";
+"action.deleteName" = "删除 %@";
+"action.deleteShort" = "删除…";
+"action.details" = "详情";
+"action.detailsMenu" = "隧道详情…";
+"action.disconnect" = "断开";
+"action.disconnectLong" = "断开连接";
+"action.disconnectName" = "断开 %@";
+"action.done" = "完成";
+"action.duplicate" = "复制为新隧道…";
+"action.edit" = "编辑";
+"action.editMenu" = "编辑隧道…";
+"action.editTunnel" = "编辑隧道";
+"action.logs" = "日志";
+"action.logsMenu" = "查看日志…";
+"action.more" = "更多操作";
+"action.moreName" = "%@ 更多操作";
+"action.paste" = "粘贴";
+"action.quit" = "退出 Chisel Menu";
+"action.reconnect" = "重新连接";
+"action.redo" = "重做";
+"action.save" = "保存";
+"action.saveChanges" = "保存更改";
+"action.saveConnect" = "保存并连接";
+"action.selectAll" = "全选";
+"action.settings" = "设置";
+"action.undo" = "撤销";
+"action.viewLog" = "查看日志";
+
+/* auth */
+"auth.help" = "填写 Chisel 连接凭据。只有当前 Mac 用户可以读取本地凭据文件。";
+"auth.hint" = "Chisel 认证密码";
+"auth.keep" = "留空保留已有密码";
+"auth.password" = "密码";
+"auth.reenter" = "请重新输入密码";
+"auth.remove" = "确认移除已保存的隧道认证";
+"auth.title" = "隧道认证";
+"auth.user" = "用户名";
+"auth.userHint" = "无认证时留空";
+
+/* cli */
+"cli.help" = "可用操作为 start、stop、restart、status";
+"cli.invalid" = "命令参数不正确";
+
+/* delete */
+"delete.message" = "将断开 \"%@\" 并删除本地配置、隧道凭据和日志。服务器不受影响。";
+"delete.title" = "删除「%@」？";
+
+/* details */
+"details.address" = "本地地址";
+"details.configured" = "已配置";
+"details.login" = "登录时自动连接";
+"details.manager" = "管理方式";
+"details.off" = "关闭";
+"details.on" = "开启";
+"details.remote" = "远程服务地址";
+"details.status" = "连接状态";
+"details.unset" = "未设置";
+
+/* editor */
+"editor.connect" = "保存后立即连接";
+"editor.login" = "登录 Mac 时自动连接";
+"editor.name" = "名称";
+"editor.nameHint" = "如 TCP Demo";
+"editor.pin" = "服务端指纹";
+"editor.pinHelp" = "从可信的服务器启动日志获取 Fingerprint，HTTP 和 WS 必填";
+"editor.pinHint" = "SHA-256，建议填写";
+"editor.reconnect" = "保存后将重新连接，使用此隧道的连接会中断。";
+"editor.server" = "服务地址";
+"editor.serverSection" = "Chisel 服务器";
+"editor.setup" = "一键配置服务器…";
+"editor.unchanged" = "仅修改名称或登录选项不会中断当前连接。";
+
+/* error */
+"error.authFormat" = "认证文件格式错误";
+"error.authMismatch" = "认证用户名与配置不一致";
+"error.authPermissions" = "请检查 client.auth 的所有者和权限，建议仅本人可读写";
+"error.busy" = "本地端口 %@ 已被其他程序占用，请自定义其他本地端口";
+"error.changed" = "配置已更改，请刷新后重试";
+"error.credentials" = "请检查用户名和密码中的特殊字符";
+"error.directory" = "无效的配置目录";
+"error.duplicateName" = "已存在同名隧道，请换一个名称";
+"error.exists" = "配置已存在，请刷新";
+"error.id" = "无效的隧道标识";
+"error.launchFile" = "找不到启动文件，请检查配置";
+"error.launchctl" = "launchctl %@ 失败 · %@";
+"error.listenAddress" = "监听地址请填内网 IPv4 或 127.0.0.1，留空自动检测。";
+"error.listenPort" = "监听端口应为 1024–65535 的整数。";
+"error.localPort" = "本地端口应为 1 至 65535 的整数";
+"error.mismatch" = "结果与当前 Chisel 监听设置或远程服务不符，请核对后重试。";
+"error.missing" = "找不到 %@";
+"error.missingScript" = "缺少服务器配置脚本，请重新安装应用。";
+"error.name" = "请填写隧道名称，最多 56 个字符";
+"error.occupied" = "端口 %@ 被占用，未启动隧道";
+"error.password" = "新建或更换服务器、用户、指纹后，请输入 Chisel 密码";
+"error.pin" = "服务端指纹应为 44 位 Base64 SHA-256，末尾包含 =";
+"error.pinRequired" = "HTTP / WS 连接需要填入服务端指纹";
+"error.process" = "无法确认隧道进程状态，请稍后重试";
+"error.profile" = "配置标识不匹配";
+"error.reenter" = "请重新填写 Chisel 密码";
+"error.remotePort" = "远程服务端口应为 1 至 65535 的整数。";
+"error.reopen" = "配置已更改，请重新打开编辑器";
+"error.result" = "请复制终端中以 CHISEL1: 开头的完整一行。";
+"error.rollback" = "%@ · 恢复时出错 %@";
+"error.samePort" = "Chisel 与远程服务不能监听同一地址的同一端口。";
+"error.sandbox" = "隔离目录禁止调用 launchctl";
+"error.savedAddress" = "原配置中的远程服务地址无效，请重新添加隧道。";
+"error.start" = "无法启动 Chisel，请检查 %@";
+"error.symlink" = "不支持链接目录";
+"error.timeout" = "停止超时，请刷新后再试";
+"error.url" = "请填写完整的 HTTP(S) 或 WS(S) 服务地址，凭据请单独填写";
+"error.user" = "填写密码时也要填写用户名";
+
+/* language */
+"language.system" = "跟随系统";
+
+/* logs */
+"logs.empty" = "暂无日志";
+"logs.filter" = "筛选日志";
+"logs.finder" = "在访达中显示";
+"logs.follow" = "跟随末尾";
+"logs.live" = "实时刷新";
+"logs.noResults" = "没有匹配的日志";
+"logs.tail" = "最近 64 KB";
+
+/* menu */
+"menu.accessibility" = "Chisel 隧道";
+"menu.empty" = "添加第一条 Chisel 隧道";
+"menu.noResults" = "没有匹配的隧道";
+"menu.quitHelp" = "退出菜单栏工具，保持隧道运行";
+"menu.quitLabel" = "退出 Chisel 菜单栏";
+"menu.refresh" = "刷新隧道状态";
+"menu.search" = "搜索名称、主机或端口";
+"menu.settingsHelp" = "语言、登录启动与隧道设置";
+"menu.summary" = "%@ / %@ 条隧道已连接";
+"menu.tooltip" = "Chisel · %@/%@ 已连接";
+
+/* notice */
+"notice.copied" = "已复制 %@";
+"notice.refreshed" = "已刷新";
+
+/* ports */
+"ports.conflict" = "本地端口 %@ 已分配给「%@」，请更换本地端口。";
+"ports.custom" = "自定义本地端口";
+"ports.enableCustom" = "本地端口 %@ 已分配给「%@」，请自定义本地端口。";
+"ports.free" = "请选择 Mac 上的空闲端口。";
+"ports.help" = "填写 TCP 服务在 Chisel 服务器上监听的端口，例如 9000。";
+"ports.savedAddress" = "沿用原配置中的远程服务地址 %@";
+"ports.local" = "本地端口";
+"ports.localHint" = "如 19000";
+"ports.preview" = "本机 %@ → 远程 TCP 端口 %@";
+"ports.remote" = "远程服务端口";
+"ports.remoteHint" = "如 9000";
+"ports.same" = "本地默认使用相同端口。端口已占用时可自定义本地端口。";
+"ports.title" = "TCP 转发";
+
+/* settings */
+"settings.independent" = "各条隧道独立运行。退出菜单栏工具不会断开连接。";
+"settings.language" = "界面语言";
+"settings.login" = "登录 Mac 时打开菜单栏工具";
+"settings.tunnels" = "隧道管理";
+
+/* setup */
+"setup.auto" = "自动检测内网地址";
+"setup.autoIPv4" = "自动检测内网 IPv4";
+"setup.bind" = "监听地址";
+"setup.confirm" = "1   确认远程服务";
+"setup.copied" = "已复制，请在服务器终端执行。";
+"setup.copy" = "复制配置命令";
+"setup.copyError" = "无法写入剪贴板，请重试。";
+"setup.copyResult" = "3   复制终端输出中以 CHISEL1: 开头的整行";
+"setup.example" = "如果 HTTPS 网关将 443 转发到 Chisel 的 8080 端口，这里填 8080。";
+"setup.fill" = "自动填入用户名、密码和服务端指纹";
+"setup.imported" = "已导入 %@:%@ 的认证和指纹，请核对服务地址。";
+"setup.listener" = "Chisel 监听设置";
+"setup.paste" = "粘贴配置结果";
+"setup.port" = "Chisel 监听端口";
+"setup.preview" = "预览命令…";
+"setup.previewTitle" = "服务器配置命令";
+"setup.replace" = "替换并导入";
+"setup.replacePrompt" = "替换当前草稿中的认证和指纹？";
+"setup.requires" = "需要 sudo、Python 3.8+、systemd 247+ 和 GitHub 下载权限。自动检测地址需要 ip 命令。";
+"setup.run" = "2   在 Linux 上执行命令";
+"setup.runHelp" = "在新服务器的 SSH 终端粘贴并执行。命令会校验安装包、生成独立凭据、启动服务并设置开机自启。不会覆盖已有服务或修改网关和防火墙。";
+"setup.savedScope" = "沿用原配置中的远程服务地址 %@，仅允许访问指定端口。";
+"setup.scope" = "仅允许访问 Chisel 服务器本机的指定 TCP 端口。请填写实际服务端口，例如 9000。";
+"setup.sensitive" = "结果包含密码，请勿分享。导入成功后会清空本次剪贴板内容。";
+"setup.title" = "一键配置 Chisel 服务器";
+"setup.unavailable" = "无法读取命令";
+
+/* state */
+"state.connected" = "已连接";
+"state.connecting" = "连接中";
+"state.error" = "需检查";
+"state.latency" = "上次建立连接时 Chisel 测得的握手延迟";
+"state.opening" = "正在建立连接";
+"state.stopped" = "已停止";
+"state.unreadable" = "无法读取 launchd 任务";
+"state.waiting" = "等待系统启动任务";
+
+/* tunnel */
+"tunnel.copyName" = "%@ 副本";
+
+/* window */
+"window.delete" = "删除隧道";
+"window.details" = "%@ · 隧道详情";
+"window.logs" = "%@ · 连接日志";
+"window.settings" = "Chisel Menu 设置";
+
+/* Linux server setup */
+"installer.address" = "请使用内网 IPv4 或 127.0.0.1";
+"installer.checksum" = "发布包 SHA-256 校验失败";
+"installer.conflict" = "Chisel 与远程服务不能监听同一地址的同一端口";
+"installer.detect" = "无法确定唯一内网地址，请在 Chisel Menu 指定监听 IP";
+"installer.download" = "正在下载并校验 Chisel {} ({})…";
+"installer.existing" = "{} 已存在，未改动原配置。请选择其他端口";
+"installer.failed" = "配置失败：{}";
+"installer.platform" = "需要 x86_64 或 ARM64 Linux 的管理员权限";
+"installer.port" = "端口无效";
+"installer.remote" = "远程服务地址无效";
+"installer.sensitive" = "仅将下一整行复制回 Chisel Menu，包含隧道密码，请勿分享。";
+"installer.started" = "已启动并设置开机启动：{}  {}:{} → {}";
+"installer.startup" = "未找到新服务的启动记录";
+"installer.systemd" = "需要 systemd 247 或更新版本";
+"installer.terminal" = "请在可信终端内执行，避免凭据写入日志";
+"installer.verify" = "服务启动或指纹检查失败，请查看系统日志";
