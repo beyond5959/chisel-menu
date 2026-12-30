@@ -5,12 +5,25 @@ struct SetupPanel: View {
     @Binding var setup: ServerSetup
     @Binding var draft: Profile
     @Binding var password: String
-    @Binding var imported: String
+    @Binding var imported: ServerSetup.Receipt?
+    let linkedPort: Bool
+    let editRules: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var preview = false
-    @State private var copied = false
-    @State private var error = ""
-    @State private var confirm = false
+    @ViewState private var preview = false
+    @ViewState private var copied = false
+    @ViewState private var error = ""
+    @ViewState private var confirm = false
+
+    private func applyPort() {
+        if setup.singleTarget { draft.rules[0].port = setup.rules[0].port.clean }
+    }
+
+    private var targetPort: Binding<String> {
+        Binding(get:{ setup.rules[0].port },set:{ port in
+            setup.rules[0].port = port
+            if linkedPort { setup.rules[0].local = port }
+        })
+    }
 
     private func copy() {
         do {
@@ -18,7 +31,7 @@ struct SetupPanel: View {
             let board = NSPasteboard.general
             board.clearContents()
             guard board.setString(command, forType:.string) else { throw Problem(L("setup.copyError")) }
-            draft.port = setup.port.clean
+            applyPort()
             error = ""
             copied = true
         } catch { self.error = error.localizedDescription }
@@ -29,11 +42,11 @@ struct SetupPanel: View {
             let board = NSPasteboard.general
             let count = board.changeCount
             let result = try setup.parse(board.string(forType:.string) ?? "")
-            draft.port = setup.port.clean
+            applyPort()
             draft.user = result.user
             draft.fingerprint = result.fingerprint
             password = result.password
-            imported = L("setup.imported", result.host, String(result.port))
+            imported = ServerSetup.Receipt(message:L("setup.imported",result.host,String(result.port)),scope:setup.scope)
             if count == board.changeCount { board.clearContents() }
             dismiss()
         } catch { self.error = error.localizedDescription }
@@ -47,7 +60,28 @@ struct SetupPanel: View {
                         Text(method.title).tag(method)
                     }
                 }.pickerStyle(.segmented)
-                TextField(L("ports.remote"), text:$setup.port, prompt:Text(L("ports.remoteHint")))
+                HStack {
+                    Text(L("rule.count", String(setup.rules.count))).fontWeight(.medium)
+                    Spacer()
+                    Button(L("setup.editRules")) { applyPort(); dismiss(); editRules() }.buttonStyle(.link)
+                }
+                ForEach(setup.rules) { rule in
+                    HStack {
+                        Text(rule.kind.title).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(rule.summary).font(.system(.caption,design:.monospaced)).textSelection(.enabled)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                if setup.singleTarget {
+                    TextField(L("ports.remote"),text:targetPort,prompt:Text(L("ports.remoteHint")))
+                }
+                if setup.needsReverse || setup.needsSocks {
+                    LabeledContent(L("setup.flags")) {
+                        Text([setup.needsReverse ? "--reverse" : "",setup.needsSocks ? "--socks5" : ""]
+                            .filter { !$0.isEmpty }.joined(separator:"  ")).monospaced()
+                    }
+                }
                 DisclosureGroup {
                     TextField(L("setup.bind"), text:$setup.bind, prompt:Text(L("setup.autoIPv4")))
                     TextField(L("setup.port"), text:$setup.listen, prompt:Text("8080"))
@@ -64,13 +98,22 @@ struct SetupPanel: View {
             } header: {
                 Text(L("setup.confirm"))
             } footer: {
-                Text(setup.target == "127.0.0.1"
-                     ? L("setup.scope")
-                     : L("setup.savedScope", setup.target))
+                VStack(alignment:.leading,spacing:5) {
+                    Text(L("setup.scope"))
+                    if setup.needsReverse { Text(L("setup.reverseScope")) }
+                    if setup.needsSocks { Text(L("setup.socksScope")) }
+                    if setup.rules.contains(where:{ $0.reverse && $0.kind.socks }) {
+                        Text(L("setup.reverseSocks"))
+                    }
+                    if setup.needsLowPorts { Text(L("setup.lowPorts")) }
+                    if setup.rules.contains(where:{ $0.reverse && !["127.0.0.1","::1","[::1]","localhost"].contains($0.bind.clean) }) {
+                        Label(L("rule.exposed"),systemImage:"exclamationmark.triangle").foregroundStyle(.orange)
+                    }
+                }.fixedSize(horizontal:false,vertical:true)
             }
             Section {
                 HStack {
-                    Label("Chisel 1.12.0 · x86_64 / ARM64",systemImage:"server.rack")
+                    Label("Chisel \(ServerSetup.version) · x86_64 / ARM64",systemImage:"server.rack")
                     Spacer()
                     Button(L("setup.preview")) { preview = true }.disabled(setup.issue != nil)
                 }

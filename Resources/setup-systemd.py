@@ -1,8 +1,8 @@
-import gzip, hashlib, urllib.request
+import gzip, urllib.request
 
 RELEASES = {
-    "x86_64": ("amd64", "f3f180f1d93aa72cce4e6386f98cc06569a0146fbd65eb4423cf83e6434bcfe6"),
-    "aarch64": ("arm64", "2ec6152cd2c74fe0146d4d79e4e7aa174521368c56e433d55e023a92ea404ec3"),
+    "x86_64": ("amd64", "7bf37f8e577d702eecf8c479d56a8aef14f75a34e46d0c91f5072dca47be4c61"),
+    "aarch64": ("arm64", "6b820301588e7ba20929d9305a687cd8a960ba6fd087dcdf4c9616d2c995bc6b"),
 }
 
 def download():
@@ -15,9 +15,14 @@ def download():
         raise ValueError(messages["checksum"])
     return gzip.decompress(data)
 
-def service(root, host, port):
+def service(root, host, port, grants):
+    flags = "".join(" " + flag for flag in server_flags(grants))
+    capabilities = ""
+    if needs_bind_service(grants):
+        capabilities = ("CapabilityBoundingSet=CAP_NET_BIND_SERVICE\n"
+                        "AmbientCapabilities=CAP_NET_BIND_SERVICE\n")
     return f"""[Unit]
-Description=Chisel Menu TCP gateway on {port}
+Description=Chisel Menu gateway on {port}
 Wants=network-online.target
 After=network-online.target
 
@@ -26,8 +31,8 @@ Type=exec
 DynamicUser=yes
 LoadCredential=server.key:{root}/private/server.key
 LoadCredential=access.json:{root}/private/access.json
-ExecStart={root}/chisel server --host {host} --port {port} --keyfile ${{CREDENTIALS_DIRECTORY}}/server.key --authfile ${{CREDENTIALS_DIRECTORY}}/access.json
-NoNewPrivileges=yes
+ExecStart={root}/chisel server --host {host} --port {port} --keyfile ${{CREDENTIALS_DIRECTORY}}/server.key --authfile ${{CREDENTIALS_DIRECTORY}}/access.json{flags}
+{capabilities}NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
@@ -54,7 +59,7 @@ def verify(unit, host, port):
         time.sleep(0.25)
     raise RuntimeError(messages["verify"])
 
-def deploy(root, name, host, port, target):
+def deploy(root, name, host, port, grants):
     if not Path("/run/systemd/system").is_dir() or int(run("systemctl", "--version").split()[1]) < 247:
         raise RuntimeError(messages["systemd"])
     unit = Path("/etc/systemd/system") / (name + ".service")
@@ -71,16 +76,16 @@ def deploy(root, name, host, port, target):
         binary = root / "chisel"
         binary.write_bytes(data)
         binary.chmod(0o755)
-        password = credentials(root / "private", target)
+        password = credentials(root / "private", grants)
         run(binary, "server", "--keygen", root / "private/server.key")
         with unit.open("x") as f:
             created = True
-            f.write(service(root, host, port))
+            f.write(service(root, host, port, grants))
         unit.chmod(0o644)
         run("systemctl", "daemon-reload")
         run("systemctl", "enable", "--now", unit.name)
         pin = verify(unit.name, host, port)
-        print(messages["started"].format(unit.name, host, port, target))
+        print(messages["started"].format(unit.name, host, port, len(grants)))
         return password, pin
     except BaseException:
         if created:

@@ -22,45 +22,74 @@ struct Profile: Codable, Identifiable, Equatable {
     static let defaultRemotePort = "9000"
     static func newTunnel() -> Self { Profile(port:defaultRemotePort) }
 
-    var id = UUID().uuidString.lowercased()
-    var name = ""
-    var server = ""
-    var local = ""
-    var target = "127.0.0.1"
-    var port = ""
-    var user = ""
-    var fingerprint = ""
-    var login = true
+    var id: String
+    var name: String
+    var server: String
+    var rules: [ForwardRule]
+    var user: String
+    var fingerprint: String
+    var login: Bool
+    var options = ClientOptions()
+    var http = HTTPOptions()
 
-    var validID: Bool { UUID(uuidString:id)?.uuidString.lowercased() == id }
-
-    func requiresReconnect(from old: Profile, password: String) -> Bool {
-        arguments != old.arguments || user != old.user || !password.isEmpty
+    init(id: String = UUID().uuidString.lowercased(), name: String = "", server: String = "",
+         local: String = "", target: String = "127.0.0.1", port: String = "",
+         user: String = "", fingerprint: String = "", login: Bool = true) {
+        self.id = id
+        self.name = name
+        self.server = server
+        self.rules = [ForwardRule(id:UUID(uuidString:id) ?? UUID(),local:local,target:target,port:port)]
+        self.user = user
+        self.fingerprint = fingerprint
+        self.login = login
     }
-    var label: String { "net.myones.chisel.tunnel.\(id)" }
-    var address: String { "127.0.0.1:\(local)" }
-    var destination: String { "\(target):\(port)" }
-    var gateway: String { URLComponents(string: server)?.host ?? server }
-    var mapping: String { "\(address):\(destination)" }
 
-    // The editor links the ports by default. Saved profiles still contain both concrete ports.
-    var hasCustomLocalPort: Bool { !local.clean.isEmpty && local.clean != port.clean }
+    var customPorts: Set<UUID> { Set(rules.filter(\.hasCustomLocalPort).map(\.id)) }
 
-    func resolvedPorts(customLocal: Bool) -> Profile {
+    func resolvedPorts(customLocal: Set<UUID>) -> Profile {
         var result = self
-        result.port = port.clean
-        result.local = customLocal ? local.clean : result.port
+        for i in rules.indices {
+            let rule = rules[i]
+            if !rule.kind.stdio && !rule.kind.socks && !customLocal.contains(rule.id) {
+                result.rules[i].local = rule.port.clean
+            }
+        }
         return result
     }
 
-    func localConflict(in others: [Profile]) -> Profile? {
-        others.first { $0.id != id && $0.local == local }
+    var validID: Bool { UUID(uuidString:id)?.uuidString.lowercased() == id }
+    var label: String { "net.myones.chisel.tunnel.\(id)" }
+    var foreground: Bool { rules.contains { $0.kind.stdio } }
+    var listeners: [Listener] { rules.filter { !$0.reverse }.flatMap(\.listeners) }
+    var summary: String {
+        if rules.count == 1, let r = rules.first { return (r.reverse ? "R:" : "") + r.address + " · " + r.kind.title }
+        return L("rule.count",String(rules.count))
+    }
+    func needsPassword(from old: Profile) -> Bool {
+        old.user != user.clean || old.server != server.clean || old.fingerprint != fingerprint.clean ||
+            old.options.skipVerify != options.skipVerify || old.options.ca != options.ca ||
+            old.options.sni != options.sni || old.options.hostname != options.hostname
+    }
+    func requiresReconnect(from old: Profile, password: String) -> Bool {
+        arguments != old.arguments || options.environment != old.options.environment || user != old.user || !password.isEmpty
+    }
+    var arguments: [String] {
+        var a = ["client"] + options.arguments
+        if !fingerprint.isEmpty { a += ["--fingerprint",fingerprint] }
+        if !http.proxy.isEmpty { a += ["--proxy",http.proxy] }
+        for header in http.lines { a += ["--header",header] }
+        // Chisel converts HTTP(S) to WS(S) internally and prepends http://
+        // to anything that doesn't start with "http", including ws:// URLs.
+        let url = server.hasPrefix("ws") ? "http" + server.dropFirst(2) : server
+        a.append(url + (http.query.isEmpty ? "" : "?" + http.query))
+        return a + rules.map(\.mapping)
     }
 
-    var arguments: [String] {
-        var a = ["client", "--keepalive", "25s", "--max-retry-interval", "25s"]
-        if !fingerprint.isEmpty { a += ["--fingerprint",fingerprint] }
-        return a + [server, mapping]
+    func conflict(in others: [Profile]) -> (Listener,Profile)? {
+        for other in others where other.id != id {
+            for socket in listeners where other.listeners.contains(where:socket.overlaps) { return (socket,other) }
+        }
+        return nil
     }
 
     static func portNumber(_ value: String) -> Int? {
@@ -76,10 +105,6 @@ struct Profile: Codable, Identifiable, Equatable {
         }
     }
 
-    static func targetOK(_ value: String) -> Bool {
-        hostOK(value) && !["socks","stdio"].contains(value.lowercased())
-    }
-
     static func validFingerprint(_ value: String) -> Bool {
         guard let data = Data(base64Encoded:value), data.count == 32 else { return false }
         return data.base64EncodedString() == value
@@ -89,64 +114,90 @@ struct Profile: Codable, Identifiable, Equatable {
         var t = self
         t.name = name.clean
         t.server = server.clean
-        t.local = local.clean
-        t.port = port.clean
-        t.target = target.clean
         t.user = user.clean
         t.fingerprint = fingerprint.clean
         guard t.validID else { throw Problem(L("error.id")) }
-        guard (1...56).contains(t.name.count), t.name.rangeOfCharacter(from: .controlCharacters) == nil else {
+        guard (1...56).contains(t.name.count), t.name.rangeOfCharacter(from:.controlCharacters) == nil else {
             throw Problem(L("error.name"))
         }
-        guard let u = URLComponents(string: t.server), let scheme = u.scheme,
-              ["https","http","ws","wss"].contains(scheme), let host = u.host, Self.hostOK(host),
-              u.user == nil, u.password == nil, u.fragment == nil, u.query == nil,
-              u.port.map({ (1...65535).contains($0) }) ?? true,
-              t.server.range(of: #"[\s\\]|:(/|$)(?!/)"#, options: .regularExpression) == nil,
-              u.url != nil else {
+        guard let u = URLComponents(string:t.server), let scheme = u.scheme,
+              ["https","http","ws","wss"].contains(scheme), let host = u.host,
+              Host.valid(Host.unbracket(host)), u.user == nil, u.password == nil,
+              u.fragment == nil, u.query == nil, u.port.map({ (1...65535).contains($0) }) ?? true,
+              t.server.range(of:#"[\s\\]|:(/|$)(?!/)"#,options:.regularExpression) == nil,
+              t.server.rangeOfCharacter(from:.controlCharacters) == nil, u.url != nil else {
             throw Problem(L("error.url"))
         }
-        guard Self.portNumber(t.port) != nil else {
-            throw Problem(L("error.remotePort"))
-        }
-        guard Self.portNumber(t.local) != nil else {
-            throw Problem(L("error.localPort"))
-        }
-        guard Self.targetOK(t.target) else {
-            throw Problem(L("error.savedAddress"))
-        }
-        if let other = t.localConflict(in:others) {
-            throw Problem(L("ports.conflict", t.local, other.name))
+        t.options = try options.checked(tls:scheme == "https" || scheme == "wss")
+        t.http = try http.checked()
+        t.rules = try ForwardRule.checked(rules)
+        if foreground { t.login = false }
+        if let (socket,other) = t.conflict(in:others) {
+            throw Problem(L("ports.conflict",socket.description,other.name))
         }
         if others.contains(where: { $0.id != id && $0.name.caseInsensitiveCompare(t.name) == .orderedSame }) {
             throw Problem(L("error.duplicateName"))
         }
         if !t.fingerprint.isEmpty {
-            guard Self.validFingerprint(t.fingerprint) else {
+            guard Self.validFingerprint(t.fingerprint) ||
+                    t.fingerprint.range(of:#"^(?:[a-f0-9]{2}:){15}[a-f0-9]{2}$"#,options:.regularExpression) != nil else {
                 throw Problem(L("error.pin"))
             }
-        } else if scheme == "http" || scheme == "ws" {
+        } else if (scheme == "http" || scheme == "ws") && !t.options.allowUnpinned {
             throw Problem(L("error.pinRequired"))
         }
-        guard !t.user.contains(":"), t.user.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
-              t.user.rangeOfCharacter(from: .controlCharacters) == nil, password.rangeOfCharacter(from: .controlCharacters) == nil else {
+        guard !t.user.contains(":"), t.user.rangeOfCharacter(from:.whitespacesAndNewlines) == nil,
+              t.user.rangeOfCharacter(from:.controlCharacters) == nil, password.rangeOfCharacter(from:.controlCharacters) == nil else {
             throw Problem(L("error.credentials"))
         }
         if t.user.isEmpty && !password.isEmpty { throw Problem(L("error.user")) }
         if !t.user.isEmpty && password.isEmpty {
-            guard let old = saved, old.user == t.user, old.server == t.server, old.fingerprint == t.fingerprint else {
-                throw Problem(L("error.password"))
-            }
+            guard let old = saved, !t.needsPassword(from:old) else { throw Problem(L("error.password")) }
         }
         return t
     }
 }
 
+// Use a separate disk representation so in-memory profiles remain ordinary
+// Codable values. Old records have no rules key and retain their UUID and job.
+private struct ProfileRecord: Codable {
+    var profile: Profile
+    let hasHTTP: Bool
+    enum Keys: String, CodingKey { case rules, hasHTTP, id, name, server, local, target, port, user, fingerprint, login }
+
+    init(_ p: Profile) {
+        profile = p
+        hasHTTP = p.http != HTTPOptions()
+        profile.http = HTTPOptions()
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try profile.encode(to:encoder)
+        var c = encoder.container(keyedBy:Keys.self)
+        try c.encode(hasHTTP,forKey:.hasHTTP)
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy:Keys.self)
+        if c.contains(.rules) {
+            profile = try Profile(from:decoder)
+            hasHTTP = try c.decode(Bool.self,forKey:.hasHTTP)
+        } else {
+            func get(_ key: Keys) throws -> String { try c.decode(String.self,forKey:key) }
+            profile = try Profile(id:get(.id),name:get(.name),server:get(.server),local:get(.local),
+                                  target:get(.target),port:get(.port),user:get(.user),fingerprint:get(.fingerprint),
+                                  login:c.decode(Bool.self,forKey:.login))
+            hasHTTP = false
+        }
+    }
+}
+
 enum TunnelState: String {
-    case connected, retrying, stopped, error
+    case connected, retrying, stopped, error, foreground
 
     func displayName(in language: AppLanguage = .selected()) -> String {
         switch self {
+        case .foreground: return language.text("state.foreground")
         case .connected: return language.text("state.connected")
         case .retrying: return language.text("state.connecting")
         case .stopped: return language.text("state.stopped")
@@ -180,22 +231,7 @@ func run(_ program: String, _ args: [String]) throws -> Output {
 }
 
 func portFree(_ value: String) -> Bool {
-    guard let port = UInt16(value) else { return false }
-    let fd = socket(AF_INET, SOCK_STREAM, 0)
-    guard fd >= 0 else { return false }
-    defer { close(fd) }
-    var one: Int32 = 1
-    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, socklen_t(MemoryLayout<Int32>.size))
-    var addr = sockaddr_in()
-    addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-    addr.sin_family = sa_family_t(AF_INET)
-    addr.sin_addr.s_addr = inet_addr("127.0.0.1")
-    addr.sin_port = port.bigEndian
-    return withUnsafePointer(to: &addr) {
-        $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-            Darwin.bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) == 0
-        }
-    }
+    Listener(host:"127.0.0.1",port:value,transport:.tcp).available()
 }
 
 func readTail(_ url: URL, limit: UInt64 = 65536) -> String {
@@ -229,16 +265,21 @@ struct Store {
     }
     func metadata(_ t: Profile) -> URL { folder(t).appendingPathComponent("profile.json") }
     func authFile(_ t: Profile) -> URL { folder(t).appendingPathComponent("client.auth") }
+    func httpFile(_ t: Profile) -> URL { folder(t).appendingPathComponent("client.http") }
+    func pidFile(_ t: Profile) -> URL { folder(t).appendingPathComponent("chisel.pid") }
     func exists(_ u: URL) -> Bool { files.fileExists(atPath: u.path) }
 
-    func credential(_ t: Profile) throws -> (user:String, value:String) {
-        let url = authFile(t)
+    private func checkPrivate(_ url: URL) throws {
         let info = try files.attributesOfItem(atPath:url.path)
         guard info[.type] as? FileAttributeType == .typeRegular,
               let mode = info[.posixPermissions] as? NSNumber, mode.intValue & 0o077 == 0,
               (info[.ownerAccountID] as? NSNumber)?.uint32Value == getuid() else {
             throw Problem(L("error.authPermissions"))
         }
+    }
+    func credential(_ t: Profile) throws -> (user:String, value:String) {
+        let url = authFile(t)
+        try checkPrivate(url)
         var value = try String(contentsOf:url,encoding:.utf8)
         if value.last == "\n" { value.removeLast() }
         guard let colon = value.firstIndex(of:":"), colon != value.startIndex, value.index(after:colon) != value.endIndex,
@@ -264,8 +305,13 @@ struct Store {
         guard ref.validID else { throw Problem(L("error.directory")) }
         let dir = folder(ref)
         guard try dir.resourceValues(forKeys:[.isSymbolicLinkKey]).isSymbolicLink != true else { throw Problem(L("error.symlink")) }
-        let t = try JSONDecoder().decode(Profile.self, from: Data(contentsOf: dir.appendingPathComponent("profile.json")))
+        let record = try JSONDecoder().decode(ProfileRecord.self,from:Data(contentsOf:metadata(ref)))
+        var t = record.profile
         guard t.id == id else { throw Problem(L("error.profile")) }
+        if record.hasHTTP {
+            try checkPrivate(httpFile(t))
+            t.http = try JSONDecoder().decode(HTTPOptions.self,from:Data(contentsOf:httpFile(t)))
+        }
         return try t.checked(others: [], password: "", saved: t)
     }
 }
@@ -292,6 +338,7 @@ extension Store {
 
     func job(_ t: Profile) throws -> Output { try launch(["print",domain+"/"+t.label]) }
     func snapshot(_ t: Profile) -> Snapshot {
+        if t.foreground { return Snapshot(state:.foreground,note:L("rule.foreground")) }
         do {
             let job = try job(t)
             if job.code != 0 {
@@ -299,34 +346,45 @@ extension Store {
                 return Snapshot(state:.error,note:L("state.unreadable"))
             }
             guard let pid = job.body.captures(#"(?m)^\s*pid = (\d+)$"#)?.first else {
+                if t.options.limited && job.body.contains("last exit code") {
+                    return Snapshot(state:.error,note:L("state.exited"))
+                }
                 return Snapshot(state:.retrying,note:L("state.waiting"),loaded:true)
             }
-            let sockets = try run("/usr/sbin/lsof", ["-nP","-a","-p",pid,"-iTCP","-FpnT"]).body
-            let log = readTail(logURL(t),limit:8192)
-            let lines = log.split(separator:"\n").reversed()
-            let last = lines.first { $0.contains("Connected (Latency") || $0.contains("Retrying in") || $0.contains("Connection error") || $0.contains("Disconnected") || $0.contains("Connecting to") }
-            let latency = last.flatMap { String($0).captures(#"Connected \(Latency ([^\)]+)\)"#)?.first }
-            let isBound = sockets.contains("n\(t.address)\nTST=LISTEN")
-            let isUpstream = sockets.components(separatedBy:"\n").contains { $0.hasPrefix("n") && !$0.hasPrefix("n\(t.address)->") && $0.contains("->") }
-            if isBound && isUpstream && sockets.contains("TST=ESTABLISHED") && (last == nil || latency != nil) {
-                var short: String?
-                if let latency {
-                    if latency.hasSuffix("ms"), let value = Double(latency.dropLast(2)) { short = String(format:"%.0f ms",max(value,1)) }
-                    else { short = latency }
-                }
-                return Snapshot(state:.connected,latency:short,loaded:true)
-            }
-            let issue = lines.first { $0.lowercased().contains("error") || $0.contains("failed") }
-            return Snapshot(state:.retrying,note: issue.map{String($0.suffix(160))} ?? L("state.opening"), loaded:true)
+            let sockets = try run("/usr/sbin/lsof", ["-nP","-a","-p",pid,"-i","-FfpPnT"]).body
+            var status = Snapshot.running(t,sockets:sockets,log:readTail(logURL(t),limit:16384))
+            status.note = t.displayLog(status.note)
+            return status
         } catch { return Snapshot(state:.error,note:error.localizedDescription) }
     }
 
     func start(_ t: Profile) throws {
-        guard files.isExecutableFile(atPath:chisel) else { throw Problem(L("error.missing", chisel)) }
-        if try isLoaded(t) { return }
-        guard portFree(t.local) else { throw Problem(L("error.occupied", t.local)) }
+        guard !t.foreground else { throw Problem(L("rule.foreground")) }
+        try checkExecutable(t)
+        if try isLoaded(t) {
+            if t.options.limited { try requireLaunch(["kickstart",domain+"/"+t.label]) }
+            return
+        }
+        if let busy = t.listeners.first(where:{ !$0.available() }) { throw Problem(L("error.occupied",busy.description)) }
         guard exists(plist(t)) else { throw Problem(L("error.launchFile")) }
         try requireLaunch(["bootstrap",domain,plist(t).path])
+    }
+    func checkExecutable(_ t: Profile) throws {
+        guard files.isExecutableFile(atPath:chisel) else { throw Problem(L("error.missing",chisel)) }
+        for path in [t.options.ca,t.options.cert,t.options.key] where !path.isEmpty {
+            var dir: ObjCBool = false
+            guard files.fileExists(atPath:path,isDirectory:&dir), !dir.boolValue, files.isReadableFile(atPath:path) else {
+                throw Problem(L("error.missing",path))
+            }
+        }
+    }
+    enum ClientSignal: String { case retry = "SIGHUP", stats = "SIGUSR2" }
+    func signal(_ t: Profile, _ signal: ClientSignal) throws {
+        try requireLaunch(["kill",signal.rawValue,domain+"/"+t.label])
+    }
+    func foregroundCommand(_ t: Profile) -> String {
+        let quoted = executable.path.replacingOccurrences(of:"'",with:"'\\''")
+        return "'\(quoted)' --tunnel \(t.id) run"
     }
     func stop(_ t: Profile) throws {
         guard try isLoaded(t) else { return }
@@ -340,7 +398,7 @@ extension Store {
     func restart(_ t: Profile) throws {
         try stop(t)
         for _ in 0..<30 {
-            if portFree(t.local) { break }
+            if t.listeners.allSatisfy({ $0.available() }) { break }
             Thread.sleep(forTimeInterval:0.08)
         }
         try start(t)
@@ -361,7 +419,7 @@ extension Store {
     }
     func jobData(_ t: Profile) throws -> Data {
         try plistData(["Label":t.label, "ProgramArguments":[executable.path,"--worker",t.id],
-                       "RunAtLoad":true, "KeepAlive":true, "ProcessType":"Background",
+                       "RunAtLoad":true, "KeepAlive": !t.options.limited, "ProcessType":"Background",
                        "ThrottleInterval":12,"Umask":0o077,
                        "StandardOutPath":logURL(t).path,"StandardErrorPath":logURL(t).path])
     }
@@ -381,39 +439,45 @@ extension Store {
         guard old == editing else { throw Problem(L("error.reopen")) }
         let t = try draft.checked(others:items,password:password,saved:old)
         let dir = folder(t), auth = authFile(t), json = metadata(t)
-        let wasLive = try old.map { try isLoaded($0) } ?? false
+        let loaded = try old.map { try isLoaded($0) } ?? false
+        let wasLive = loaded && (old.map { !$0.options.limited || snapshot($0).loaded } ?? false)
         let reconnect = old.map { t.requiresReconnect(from:$0,password:password) } ?? false
-        let restartJob = wasLive && reconnect
-        if !(wasLive && old?.local == t.local) && !portFree(t.local) {
-            throw Problem(L("error.busy", t.local))
-        }
+        let replaceJob = loaded && reconnect
+        if connect && t.foreground { throw Problem(L("rule.foreground")) }
+        if let busy = t.listeners.first(where: { socket in
+            !(wasLive && old?.listeners.contains(where:socket.overlaps) == true) && !socket.available()
+        }) { throw Problem(L("error.busy",busy.description)) }
         if old == nil && (exists(dir) || exists(plist(t))) { throw Problem(L("error.exists")) }
         if !t.user.isEmpty && password.isEmpty {
             guard try credential(t).user == t.user else { throw Problem(L("error.reenter")) }
         }
         if old == t && password.isEmpty { return }
-        if let old, !reconnect && old.login == t.login {
-            try write(JSONEncoder().encode(t),to:json)
+        if let old, !reconnect && old.login == t.login && old.http == t.http {
+            try write(JSONEncoder().encode(ProfileRecord(t)),to:json)
             return
         }
-        let paths = Set([auth,json,plist(t),old.map(plist) ?? plist(t)])
+        let paths = Set([auth,json,httpFile(t),plist(t),old.map(plist) ?? plist(t)])
         var before:[URL:Data] = [:]
         for url in paths where exists(url) { before[url] = try Data(contentsOf:url) }
         let jobFile = try jobData(t)
-        let config = try JSONEncoder().encode(t)
+        let record = ProfileRecord(t)
+        let config = try JSONEncoder().encode(record)
         try mkdir(agents)
-        if restartJob, let old { try stop(old) }
+        if replaceJob, let old { try stop(old) }
         do {
             try mkdir(dir)
             if !exists(logURL(t)) { try write(Data(),to:logURL(t)) }
             if t.user.isEmpty { try removeIfPresent(auth) }
             else if !password.isEmpty { try write(Data("\(t.user):\(password)".utf8),to:auth) }
+            if record.hasHTTP { try write(JSONEncoder().encode(t.http),to:httpFile(t)) }
+            else { try removeIfPresent(httpFile(t)) }
             try write(config,to:json)
             if let old, plist(old) != plist(t) { try removeIfPresent(plist(old)) }
-            try write(jobFile,to:plist(t))
-            if restartJob || (connect && !wasLive) {
+            if t.foreground { try removeIfPresent(plist(t)) }
+            else { try write(jobFile,to:plist(t)) }
+            if !t.foreground && ((replaceJob && wasLive) || (connect && !wasLive)) {
                 for _ in 0..<20 {
-                    if portFree(t.local) { break }
+                    if t.listeners.allSatisfy({ $0.available() }) { break }
                     Thread.sleep(forTimeInterval:0.08)
                 }
                 try start(t)
@@ -425,7 +489,7 @@ extension Store {
                     else { try removeIfPresent(url) }
                 }
                 if old == nil { try removeIfPresent(dir) }
-                if restartJob, let old { try start(old) }
+                if replaceJob && wasLive, let old { try start(old) }
             } catch { throw Problem(L("error.rollback", original.localizedDescription, error.localizedDescription)) }
             throw original
         }
@@ -434,12 +498,21 @@ extension Store {
         guard try profile(t.id) == t else { throw Problem(L("error.changed")) }
         try stop(t)
         try removeIfPresent(plist(t))
-        for file in [authFile(t), logURL(t), metadata(t)] { try removeIfPresent(file) }
+        for file in [authFile(t), httpFile(t), pidFile(t), logURL(t), metadata(t)] { try removeIfPresent(file) }
         // Never delete unrelated files placed in a tunnel directory.
         if try files.contentsOfDirectory(atPath:folder(t).path).isEmpty { try files.removeItem(at:folder(t)) }
     }
-    func worker(_ id: String) throws {
+    func worker(_ id: String, foreground: Bool = false) throws {
         let t = try profile(id)
+        guard foreground || !t.foreground else { throw Problem(L("rule.foreground")) }
+        try checkExecutable(t)
+        if t.options.pid {
+            guard chdir(folder(t).path) == 0 else { throw Problem(L("error.directory")) }
+            if exists(pidFile(t)) { try checkPrivate(pidFile(t)) }
+        }
+        for variable in ClientVariable.allCases {
+            if let value = t.options.environment[variable.key] { setenv(variable.key,value,1) }
+        }
         unsetenv("AUTH")
         if !t.user.isEmpty {
             let auth = try credential(t)
@@ -447,6 +520,7 @@ extension Store {
             setenv("AUTH",auth.value,1)
         }
         let args: [UnsafeMutablePointer<CChar>?] = ([chisel]+t.arguments).map { strdup($0) } + [nil]
+        defer { for arg in args { free(arg) } }
         args.withUnsafeBufferPointer { ptr in _ = execv(chisel,ptr.baseAddress!) }
         throw Problem(L("error.start", chisel))
     }
@@ -454,13 +528,15 @@ extension Store {
     func control(_ id: String, action: String) throws -> Int32 {
         let t = try profile(id)
         switch action {
-        case "run": try worker(id)
+        case "run": try worker(id,foreground:true)
+        case "stats": try signal(t,.stats)
+        case "retry": try signal(t,.retry)
         case "start": try start(t)
         case "stop": try stop(t)
         case "restart": try restart(t)
         case "status":
             let s = snapshot(t)
-            print("\(t.name) · \(s.state.displayName()) · \(t.address)")
+            print("\(t.name) · \(s.state.displayName()) · \(t.summary)")
             return s.state == .connected ? 0 : 1
         default: throw Problem(L("cli.help"))
         }

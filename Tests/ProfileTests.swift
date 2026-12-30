@@ -47,7 +47,7 @@ func testProfiles(_ home: URL) throws {
     edited.name = "Updated"
     precondition(!edited.requiresReconnect(from:first,password:""))
     edited.login = false
-    edited.local = ports[2]
+    edited.rules[0].local = ports[2]
     precondition(edited.requiresReconnect(from:first,password:""))
     let originalAuth = Data((first.user + ":" + secret + "\n").utf8)
     try store.write(originalAuth,to:store.authFile(first))

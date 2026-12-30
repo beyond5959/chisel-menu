@@ -20,9 +20,9 @@ import Darwin
             for _ in 0..<50 {
                 let state = store.snapshot(expected)
                 if state.state == .connected {
-                    let test = try run("/usr/bin/curl",["--noproxy","*","--max-time","3","-fsS","http://\(expected.address)/health"])
+                    let test = try run("/usr/bin/curl",["--noproxy","*","--max-time","3","-fsS","http://\(expected.rules[0].address)/health"])
                     if test.code == 0 && test.body == "loopback-ok" {
-                        print("Forwarded",expected.address,state.state.rawValue,state.latency ?? "")
+                        print("Forwarded",expected.rules[0].address,state.state.rawValue,state.latency ?? "")
                         return
                     }
                 }
@@ -49,18 +49,18 @@ import Darwin
         }
         try check(t)
         let previous = t
-        t.local=args[6]
+        t.rules[0].local=args[6]
         try store.save(t,password:"",connect:false,editing:previous)
-        guard portFree(previous.local), store.exists(store.plist(t)) else {throw Problem("port or job not updated")}
+        guard portFree(previous.rules[0].local), store.exists(store.plist(t)) else {throw Problem("port or job not updated")}
         try check(t)
         try store.stop(t)
-        guard store.snapshot(t).state == .stopped, portFree(t.local) else {throw Problem("couldn't stop")}
+        guard store.snapshot(t).state == .stopped, portFree(t.rules[0].local) else {throw Problem("couldn't stop")}
         try store.start(t)
         try check(t)
         try store.restart(t)
         try check(t)
         try store.delete(t)
-        guard !store.exists(store.folder(t)), !store.exists(store.plist(t)), portFree(t.local) else {throw Problem("cleanup failed")}
+        guard !store.exists(store.folder(t)), !store.exists(store.plist(t)), portFree(t.rules[0].local) else {throw Problem("cleanup failed")}
         print("PASS: installer credential import, authenticated TCP, fingerprint, live edit, autostart, start/stop/restart, delete")
     }
 }

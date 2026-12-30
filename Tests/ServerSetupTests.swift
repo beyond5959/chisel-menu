@@ -4,16 +4,16 @@ func testServerSetup() throws {
     func rejects(_ body: () throws -> Void) {
         do { try body(); fatalError("invalid configuration accepted") } catch {}
     }
-    let draft = Profile(name:"private label",server:"https://gateway.invalid:6443",local:"19000",
+    let draft = Profile(name:"private label",server:"https://gateway.invalid:6443",local:"19000",port:"9000",
                         user:"private user",fingerprint:"private key")
     var s = ServerSetup(draft)
     precondition(s.deployment == .systemd)
-    precondition(s.port == "9000" && s.listen == "8080")
-    precondition(s.port == ServerSetup(Profile.newTunnel()).port)
+    precondition(s.rules[0].port == "9000" && s.listen == "8080")
+    precondition(s.rules[0].port == ServerSetup(Profile.newTunnel()).rules[0].port)
     let script = try String(contentsOfFile:"Resources/setup-server.py",encoding:.utf8)
     let command = try s.command(script:script)
-    precondition(command.hasPrefix("sudo /usr/bin/python3 -I - auto 8080 127.0.0.1 9000 <<'CHISEL_MENU'\n"))
-    precondition(![draft.name, draft.server, draft.local, draft.user, draft.fingerprint].contains(where:command.contains))
+    precondition(command.hasPrefix("sudo /usr/bin/python3 -I - auto 8080 <<'CHISEL_MENU'\n"))
+    precondition(![draft.name, draft.server, draft.rules[0].local, draft.user, draft.fingerprint].contains(where:command.contains))
     try (command + "\n").write(toFile:".build/setup-command.sh",atomically:true,encoding:.utf8)
     for method in ServerSetup.Deployment.allCases {
         var setup = s
@@ -25,7 +25,7 @@ func testServerSetup() throws {
             precondition(output.contains("DEPLOYMENT = \"\(method.rawValue)\""))
             precondition(output.contains("systemctl") == (method == .systemd))
             precondition(output.contains("docker.io/jpillora/chisel") == (method != .systemd))
-            precondition(![draft.name, draft.server, draft.local, draft.user, draft.fingerprint].contains(where:output.contains))
+            precondition(![draft.name, draft.server, draft.rules[0].local, draft.user, draft.fingerprint].contains(where:output.contains))
             let file = ".build/setup-\(method.rawValue)-\(language.rawValue).sh"
             try (output + "\n").write(toFile:file,atomically:true,encoding:.utf8)
         }
@@ -33,15 +33,66 @@ func testServerSetup() throws {
         rejects { _ = try setup.command(script:script) }
     }
     let service = Profile(local:"19000",port:"9100")
-    let forwarded = try ServerSetup(service.resolvedPorts(customLocal:true)).command(script:script)
-    let samePort = try ServerSetup(service.resolvedPorts(customLocal:false)).command(script:script)
-    precondition(forwarded == samePort && forwarded.contains("auto 8080 127.0.0.1 9100 "))
+    var multiple = service
+    multiple.rules += [
+        ForwardRule(kind:.udp,local:"19000",port:"9100"),
+        ForwardRule(kind:.tcp,local:"19002",port:"9100"),
+        ForwardRule(kind:.udp,local:"19003",target:"::1",port:"53"),
+        ForwardRule(kind:.socks,local:"1080"),
+        ForwardRule(kind:.udpsocks,local:"1081"),
+        ForwardRule(reverse:true,local:"42002",target:"private-mac.test",port:"49199"),
+        ForwardRule(kind:.udp,reverse:true,local:"42002",target:"private-mac.test",port:"49199"),
+        ForwardRule(kind:.socks,reverse:true,local:"42003"),
+        ForwardRule(kind:.udpsocks,reverse:true,local:"42004")
+    ]
+    multiple.http = HTTPOptions(proxy:"http://sensitive:proxy@localhost:3128",headers:"Authorization: private-header")
+    multiple.options.key = "/secret/never-upload.pem"
+    var multi = ServerSetup(multiple)
+    precondition(multi.needsReverse && multi.needsSocks && !multi.singleTarget)
+    precondition(Set(multi.grants.map(\.line)) == [
+        "tcp 127.0.0.1:9100","udp 127.0.0.1:9100","udp [::1]:53","socks socks","udpsocks socks",
+        "tcp R:127.0.0.1:42002","udp R:127.0.0.1:42002","socks R:127.0.0.1:42003","udpsocks R:127.0.0.1:42004"
+    ])
+    for method in ServerSetup.Deployment.allCases {
+        multi.deployment = method
+        let output = try multi.command(script:script,language:.english)
+        precondition(!["private-mac.test","49199","private-header","sensitive:proxy","never-upload.pem"].contains(where:output.contains))
+        try (output + "\n").write(toFile:".build/setup-multi-\(method.rawValue).sh",atomically:true,encoding:.utf8)
+    }
+    var reverse = service
+    reverse.rules = [ForwardRule(kind:.udpsocks,reverse:true,local:"1080")]
+    let reverseOnly = ServerSetup(reverse)
+    precondition(reverseOnly.needsReverse && !reverseOnly.needsSocks && reverseOnly.issue == nil)
+    var invalid = multi
+    invalid.rules[1].port = "53;exit"
+    rejects { _ = try invalid.command(script:script) }
+    invalid = multi
+    invalid.rules[6].bind = "test\nCHISEL_MENU"
+    rejects { _ = try invalid.command(script:script) }
+    invalid = multi
+    invalid.rules.append(ForwardRule(kind:.tcp,reverse:true,bind:"0.0.0.0",local:"42002",port:"22"))
+    rejects { _ = try invalid.command(script:script) }
+    invalid = multi
+    invalid.rules = []
+    rejects { _ = try invalid.command(script:script) }
+    invalid = reverseOnly
+    invalid.bind = "127.0.0.1"
+    invalid.listen = "1080"
+    rejects { _ = try invalid.command(script:script) }
+    invalid.rules = [ForwardRule(kind:.udp,reverse:true,local:"1080",port:"53")]
+    _ = try invalid.command(script:script)
+    invalid.rules = [ForwardRule(kind:.stdioSocks)]
+    precondition(invalid.needsSocks && !invalid.needsReverse && invalid.grants.first?.line == "socks socks")
+    _ = try invalid.command(script:script)
+    let forwarded = try ServerSetup(service.resolvedPorts(customLocal:[service.rules[0].id])).command(script:script)
+    let samePort = try ServerSetup(service.resolvedPorts(customLocal:[])).command(script:script)
+    precondition(forwarded == samePort && forwarded.contains("127.0.0.1:9100"))
     for bad in ["","0","01","65536","9100;exit"] {
-        var copy = s; copy.port = bad
+        var copy = s; copy.rules[0].port = bad
         rejects { _ = try copy.command(script:script) }
     }
     for bad in ["socks","STDIO","-v","a'b", "x;id", "$(id)", "a\nid", "x..y", "a/b", ""] {
-        var copy = s; copy.target = bad
+        var copy = s; copy.rules[0].target = bad
         rejects { _ = try copy.command(script:script) }
     }
     for bad in ["0","08080","22","65536","8080;ls",""] {
@@ -64,6 +115,27 @@ func testServerSetup() throws {
         return "CHISEL1:" + (try JSONSerialization.data(withJSONObject:record)).base64EncodedString()
     }
     let valid = try token()
+    let record: [String:Any] = ["host":"10.0.0.2","port":8080,"scope":multi.scope,"user":"chisel-menu",
+                                "password":secret,"fingerprint":pin]
+    let receipt = "CHISEL1:" + (try JSONSerialization.data(withJSONObject:record)).base64EncodedString()
+    _ = try multi.parse(receipt)
+    rejects { _ = try multi.parse(valid) }
+    rejects { _ = try s.parse(receipt) }
+    var modified = multi
+    modified.rules.reverse()
+    _ = try modified.parse(receipt)
+    modified = multi
+    modified.rules[3].kind = .tcp
+    rejects { _ = try modified.parse(receipt) }
+    modified = multi
+    modified.rules[6].local = "42010"
+    rejects { _ = try modified.parse(receipt) }
+    modified = multi
+    modified.rules.removeLast()
+    rejects { _ = try modified.parse(receipt) }
+    modified = multi
+    modified.rules[6].target = "different-local.test"
+    _ = try modified.parse(receipt) // the remote grant is unchanged
     for method in ServerSetup.Deployment.allCases {
         var setup = s
         setup.deployment = method
@@ -78,10 +150,10 @@ func testServerSetup() throws {
     rejects { _ = try s.parse(valid) }
     s.bind = "10.0.0.2"; s.listen = "8888"
     rejects { _ = try s.parse(valid) }
-    s.port = s.listen; s.target = s.bind
+    s.rules[0].port = s.listen; s.rules[0].target = s.bind
     rejects { _ = try s.command(script:script) }
-    s.target = "service.internal"; s.port = "9100"
+    s.rules[0].target = "service.internal"; s.rules[0].port = "9100"
     let custom = try s.command(script:script)
-    precondition(custom.contains("10.0.0.2 8888 service.internal 9100"))
-    print("PASS: installer rendering, input validation, credential parsing, mismatched destination and listener")
+    precondition(custom.contains("10.0.0.2 8888 ") && custom.contains("service.internal:9100"))
+    print("PASS: installer rendering, minimal multi-rule grants, legacy receipts and permission mismatches")
 }

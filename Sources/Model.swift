@@ -1,6 +1,10 @@
 import SwiftUI
 import AppKit
 
+// Select the property wrapper explicitly. The standalone Command Line Tools
+// can ship the new State macro declaration without its SwiftUIMacros plugin.
+typealias ViewState<Value> = SwiftUI.State<Value>
+
 enum SettingsPane: CaseIterable {
     case general, tunnels, updates
 
@@ -53,6 +57,12 @@ final class Model: ObservableObject {
         error = ""
         languageChanged()
         refresh()
+    }
+
+    @Published var appearance = AppAppearance.selected() {
+        didSet {
+            if oldValue != appearance { appearance.save() }
+        }
     }
 
     @Published var settingsPane: SettingsPane = .general
@@ -170,6 +180,13 @@ final class Model: ObservableObject {
             }
         }
     }
+    func copyCommand(_ p: Profile) {
+        copy(store.foregroundCommand(p))
+        message(L("action.runCopied"))
+    }
+    func signal(_ p: Profile, _ signal: Store.ClientSignal) {
+        perform(p.id) { try $0.signal(p,signal) }
+    }
     func toggle(_ p: Profile) {
         let loaded=states[p.id]?.loaded == true
         perform(p.id) { store in
@@ -181,8 +198,12 @@ final class Model: ObservableObject {
         var p = Profile.newTunnel()
         if let source {
             p.name = L("tunnel.copyName", source.name); p.server=source.server
-            p.target=source.target; p.port=source.port; p.fingerprint=source.fingerprint
-            p.user=source.user
+            p.rules = source.rules
+            p.options = source.options
+            p.fingerprint = source.fingerprint
+            p.user = source.user
+            // Do not silently copy proxy credentials, tokens or authentication.
+            p.login = source.login
         }
         display(.editor(p,nil))
     }
@@ -193,7 +214,7 @@ extension TunnelState {
     var color: Color {
         switch self {
         case .connected: return Color(nsColor:.systemGreen)
-        case .stopped: return .secondary
+        case .stopped, .foreground: return .secondary
         case .retrying: return .orange
         case .error: return .red
         }
@@ -218,7 +239,7 @@ struct Pill: View {
 struct TunnelRow: View {
     @ObservedObject var model: Model
     let item: Profile
-    @State var hover=false
+    @ViewState var hover=false
     var status: Snapshot { model.states[item.id] ?? Snapshot() }
     var body: some View {
         HStack(spacing:12) {
@@ -228,16 +249,24 @@ struct TunnelRow: View {
                         .truncationMode(.middle).help(item.name)
                     Pill(status:status,language:model.language.resolved()).fixedSize()
                 }
-                Button { model.copy(item.address) } label: {
-                    HStack(spacing:6) {
-                        Text(item.address).font(.system(size:12,design:.monospaced))
-                        Image(systemName:"doc.on.doc").font(.system(size:11))
-                    }.foregroundStyle(.secondary).contentShape(Rectangle())
-                }.buttonStyle(.plain).help(L("action.copyAddress"))
+                if item.rules.count == 1, let rule = item.rules.first, !rule.kind.stdio {
+                    Button { model.copy(rule.address) } label: {
+                        HStack(spacing:6) {
+                            Text(item.summary).lineLimit(1).truncationMode(.middle)
+                            Image(systemName:"doc.on.doc")
+                        }.font(.system(size:12,design:.monospaced)).foregroundStyle(.secondary)
+                    }.buttonStyle(.plain).help(L("action.copyAddress"))
+                } else {
+                    Button { model.display(.info(item)) } label: {
+                        Label(item.summary,systemImage:"list.bullet").font(.system(size:12)).foregroundStyle(.secondary)
+                    }.buttonStyle(.plain)
+                }
             }
             Spacer(minLength:0)
             if model.pending.contains(item.id) {
                 ProgressView().controlSize(.small).frame(width:52)
+            } else if item.foreground {
+                Button(L("action.runCopy")) { model.copyCommand(item) }.fixedSize()
             } else {
                 Button(status.loaded ? L("action.disconnect") : L("action.connect")) { model.toggle(item) }
                     .controlSize(.regular).fixedSize().accessibilityLabel(status.loaded ? L("action.disconnectName", item.name) : L("action.connectName", item.name))
@@ -245,9 +274,18 @@ struct TunnelRow: View {
             Menu {
                 Button(L("action.detailsMenu")){ model.display(.info(item)) }
                 Button(L("action.logsMenu")){ model.display(.logs(item)) }
-                Button(L("action.copyAddress")){ model.copy(item.address) }
+                ForEach(item.rules.filter { !$0.kind.stdio }) { rule in
+                    Button(L("action.copy") + " " + rule.summary) { model.copy(rule.address) }
+                }
+                Button(L("action.runCopy")) { model.copyCommand(item) }
                 Divider()
-                Button(L("action.reconnect")){ model.restart(item) }
+                if !item.foreground {
+                    Button(L("action.reconnect")){ model.restart(item) }
+                    if status.loaded {
+                        Button(L("action.retry")) { model.signal(item,.retry) }
+                        Button(L("action.stats")) { model.signal(item,.stats) }
+                    }
+                }
                 Button(L("action.editMenu")){ model.display(.editor(item,item)) }
                 Button(L("action.duplicate")){ model.new(item) }
                 Divider()
@@ -266,11 +304,11 @@ struct TunnelRow: View {
 
 struct Panel: View {
     @ObservedObject var model: Model
-    @State var search=""
+    @ViewState var search=""
 
     var rows: [Profile] {
         model.items.filter { search.clean.isEmpty || model.items.count < 5 ||
-            [$0.name,$0.server,$0.address,$0.destination].joined(separator:" ").localizedCaseInsensitiveContains(search.clean) }
+            ([$0.name,$0.server] + $0.rules.map(\.summary)).joined(separator:" ").localizedCaseInsensitiveContains(search.clean) }
     }
     var body: some View {
         VStack(spacing:0) {

@@ -25,7 +25,8 @@ with tempfile.TemporaryDirectory() as tmp, http.server.ThreadingHTTPServer(("127
     target=str(remote.server_port)
     private=pathlib.Path(tmp)/"private"
     dest="127.0.0.1:"+target
-    pwd=setup["credentials"](private,dest)
+    grants=[dict(mode="tcp",address=dest)]
+    pwd=setup["credentials"](private,grants)
     auth=private/"access.json"
     key=private/"server.key"
     subprocess.run([client,"server","--keygen",key],check=True,capture_output=True)
@@ -40,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp, http.server.ThreadingHTTPServer(("127
                 if found and 'Listening' in log:break
                 time.sleep(.1)
             else: raise RuntimeError('local fixture failed')
-            token=setup["result"]("127.0.0.1",int(gateway),dest,pwd,found.group(1))
+            token=setup["result"]("127.0.0.1",int(gateway),grants,pwd,found.group(1))
             result=subprocess.run(['.build/loopback',app,'http://127.0.0.1:'+gateway,port(),target,gateway,port()],
                                   input=(token+'\n').encode())
             sys.exit(result.returncode)

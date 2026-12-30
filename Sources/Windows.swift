@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct Footer<Content: View>: View {
     @ObservedObject var model: Model
@@ -22,128 +23,6 @@ struct Footer<Content: View>: View {
     }
 }
 
-struct Editor: View {
-    @ObservedObject var model: Model
-    @State var draft: Profile
-    let original: Profile?
-    @State var password = ""
-    @State var connect = true
-    @State var removeAuth = false
-    @State var showingSetup = false
-    @State var setup: ServerSetup
-    @State var customLocal: Bool
-    @State var imported = ""
-
-    init(model: Model, draft: Profile, original: Profile?) {
-        self.model = model
-        self.original = original
-        _draft = State(initialValue:draft)
-        _setup = State(initialValue:ServerSetup(draft))
-        _customLocal = State(initialValue:draft.hasCustomLocalPort)
-    }
-
-    var resolved: Profile { draft.resolvedPorts(customLocal:customLocal) }
-    var conflict: Profile? { resolved.localConflict(in:model.items) }
-    var dropsAuth: Bool { original?.user.isEmpty == false && draft.user.clean.isEmpty }
-    var needsPassword: Bool {
-        guard let p = original, !draft.user.clean.isEmpty else { return false }
-        return p.server != draft.server.clean || p.user != draft.user.clean || p.fingerprint != draft.fingerprint.clean
-    }
-    var existing: Bool { original != nil }
-    var busy: Bool { model.pending.contains(draft.id) }
-
-    private var forwarding: some View {
-        Section {
-            TextField(L("ports.remote"), text:$draft.port, prompt:Text(L("ports.remoteHint")))
-                .help(L("ports.help"))
-            Toggle(L("ports.custom"), isOn:$customLocal)
-            if customLocal {
-                TextField(L("ports.local"), text:$draft.local, prompt:Text(L("ports.localHint")))
-            }
-        } header: {
-            Text(L("ports.title"))
-        } footer: {
-            VStack(alignment:.leading,spacing:4) {
-                if let other = conflict {
-                    Label(L(customLocal ? "ports.conflict" : "ports.enableCustom", resolved.local, other.name),systemImage:"exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                } else if Profile.portNumber(resolved.local) != nil, Profile.portNumber(resolved.port) != nil {
-                    Text(L("ports.preview", resolved.address, resolved.port)).monospacedDigit()
-                } else {
-                    Text(customLocal ? L("ports.free") : L("ports.same"))
-                }
-                if draft.target != "127.0.0.1" {
-                    Text(L("ports.savedAddress", draft.target))
-                }
-            }
-        }
-    }
-
-    var body: some View {
-        VStack(spacing:0) {
-            Form {
-                Section {
-                    TextField(L("editor.name"),text:$draft.name,prompt:Text(L("editor.nameHint")))
-                    TextField(L("editor.server"),text:$draft.server,prompt:Text("https://tunnel.example.com"))
-                    TextField(L("editor.pin"),text:$draft.fingerprint,prompt:Text(L("editor.pinHint")))
-                        .help(L("editor.pinHelp"))
-                } header: {
-                    HStack {
-                        Text(L("editor.serverSection"))
-                        Spacer()
-                        if !existing {
-                            Button {
-                                setup.port = ServerSetup(draft).port
-                                showingSetup = true
-                            } label: {
-                                Label(L("editor.setup"), systemImage:"terminal")
-                            }.buttonStyle(.link)
-                        }
-                    }
-                } footer: {
-                    if !imported.isEmpty { Text(imported).foregroundStyle(.secondary) }
-                }
-                forwarding
-                Section {
-                    TextField(L("auth.user"),text:$draft.user,prompt:Text(L("auth.userHint")))
-                    SecureField(L("auth.password"),text:$password,prompt: Text(needsPassword ? L("auth.reenter") :
-                        (original?.user.isEmpty == false ? L("auth.keep") : L("auth.hint"))))
-                    if dropsAuth {
-                        Toggle(L("auth.remove"),isOn:$removeAuth).foregroundStyle(.red)
-                    }
-                } header:{ Text(L("auth.title")) } footer:{
-                    Text(L("auth.help"))
-                }
-                Section {
-                    Toggle(L("editor.login"),isOn:$draft.login)
-                    if !existing { Toggle(L("editor.connect"),isOn:$connect) }
-                    else if let original, model.states[draft.id]?.loaded == true {
-                        if resolved.requiresReconnect(from:original,password:password) {
-                            Label(L("editor.reconnect"),systemImage:"exclamationmark.triangle")
-                                .font(.caption).foregroundStyle(.orange)
-                        } else {
-                            Label(L("editor.unchanged"),systemImage:"checkmark.circle")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }.formStyle(.grouped).disabled(busy).autocorrectionDisabled()
-            Footer(model) {
-                Button(L("action.cancel")){model.done()}.keyboardShortcut(.cancelAction)
-                Button(existing ? L("action.saveChanges") : (connect ? L("action.saveConnect") : L("action.save"))) {
-                    let p=resolved, secret=password, now = !existing && connect, old=original
-                    model.perform(p.id,close:true) { try $0.save(p,password:secret,connect:now,editing:old) }
-                }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
-                    .disabled((dropsAuth && !removeAuth) || conflict != nil)
-                    .onChange(of:dropsAuth) { _,_ in removeAuth = false }
-            }.disabled(busy)
-        }.frame(minWidth:490,idealWidth:530,minHeight:470,idealHeight:630)
-            .sheet(isPresented:$showingSetup) {
-                SetupPanel(setup:$setup,draft:$draft,password:$password,imported:$imported)
-            }
-    }
-}
-
 struct Details: View {
     @ObservedObject var model: Model
     let p: Profile
@@ -154,17 +33,25 @@ struct Details: View {
                 Section {
                     LabeledContent(L("details.status")) { Pill(status:status,language:model.language.resolved()) }
                     if !status.note.isEmpty { Text(status.note).font(.caption).foregroundStyle(.secondary).textSelection(.enabled) }
-                    LabeledContent(L("details.address")) {
-                        Text(p.address).monospaced().textSelection(.enabled)
-                        Button {model.copy(p.address)} label: {Image(systemName:"doc.on.doc")}.buttonStyle(.plain)
-                    }
-                    LabeledContent(L("ports.remote"),value:p.port).textSelection(.enabled)
-                    if p.target != "127.0.0.1" {
-                        LabeledContent(L("details.remote"),value:p.target).textSelection(.enabled)
-                    }
                     LabeledContent(L("editor.serverSection"),value:p.server).textSelection(.enabled)
                     LabeledContent(L("editor.pin"),value:p.fingerprint.isEmpty ? L("details.unset") : p.fingerprint)
                         .font(.system(size:11,design:.monospaced)).textSelection(.enabled)
+                }
+                Section(L("rule.count",String(p.rules.count))) {
+                    ForEach(p.rules) { rule in
+                        HStack {
+                            Text(rule.summary).font(.system(.body,design:.monospaced)).textSelection(.enabled)
+                            Spacer()
+                            if !rule.kind.stdio {
+                                Button { model.copy(rule.address) } label: { Image(systemName:"doc.on.doc") }
+                                    .buttonStyle(.plain).help(L("action.copyAddress"))
+                            }
+                        }
+                    }
+                    if p.foreground {
+                        Text(L("rule.foreground")).foregroundStyle(.secondary)
+                        Text(model.store.foregroundCommand(p)).font(.system(.caption,design:.monospaced)).textSelection(.enabled)
+                    }
                 }
                 Section {
                     LabeledContent(L("details.login"),value:p.login ? L("details.on") : L("details.off"))
@@ -180,9 +67,17 @@ struct Details: View {
                 }
             }.formStyle(.grouped)
             Footer(model) {
-                if status.loaded { Button(L("action.reconnect")){model.restart(p)} }
-                Button(status.loaded ? L("action.disconnectLong") : L("action.connect")){model.toggle(p)}
-                    .disabled(model.pending.contains(p.id))
+                if p.foreground {
+                    Button(L("action.runCopy")) { model.copyCommand(p) }
+                } else {
+                    if status.loaded {
+                        Button(L("action.retry")) { model.signal(p,.retry) }
+                        Button(L("action.stats")) { model.signal(p,.stats) }
+                        Button(L("action.reconnect")){model.restart(p)}
+                    }
+                    Button(status.loaded ? L("action.disconnectLong") : L("action.connect")){model.toggle(p)}
+                        .disabled(model.pending.contains(p.id))
+                }
                 Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)
             }
         }.frame(minWidth:500,idealWidth:560,minHeight:350,idealHeight:460)
@@ -192,13 +87,13 @@ struct Details: View {
 struct Logs: View {
     @ObservedObject var model: Model
     let p: Profile
-    @State var text = ""
-    @State var live = true
-    @State var filter = ""
-    @State var autoScroll = true
+    @ViewState var text = ""
+    @ViewState var live = true
+    @ViewState var filter = ""
+    @ViewState var autoScroll = true
     let clock=Timer.publish(every:2,on:.main,in:.common).autoconnect()
     func refresh() {
-        let new = readTail(model.store.logURL(p))
+        let new = p.displayLog(readTail(model.store.logURL(p)))
         if text != new { text = new }
     }
     var filtered: String {
@@ -346,7 +241,7 @@ struct Preferences: View {
         .background(.regularMaterial)
     }
 
-    private var general: some View {
+    @ViewBuilder private var general: some View {
         Section {
             Picker(selection:$model.language) {
                 ForEach(AppLanguage.allCases,id:\.self) { choice in
@@ -355,8 +250,13 @@ struct Preferences: View {
             } label: {
                 Label(L("settings.language"),systemImage:"globe")
             }.pickerStyle(.menu)
-                // NSPopUpButton caches its selected title across locale changes.
-                .id(model.language.resolved())
+            Picker(selection:$model.appearance) {
+                ForEach(AppAppearance.allCases,id:\.self) { choice in
+                    Text(choice.name).tag(choice)
+                }
+            } label: {
+                Label(L("settings.appearance"),systemImage:"circle.lefthalf.filled")
+            }.pickerStyle(.menu)
             Toggle(isOn:Binding(get:{model.startup}, set:{ on in
                 model.perform("startup"){ try $0.setAppLogin(on) }
             })) {
@@ -365,6 +265,9 @@ struct Preferences: View {
         } footer: {
             Text(L("settings.independent")).fixedSize(horizontal:false,vertical:true)
         }
+        // NSPopUpButton caches its selected title across locale changes.
+        .id(model.language.resolved())
+        ClientHelp(model:model)
     }
 
     private var tunnels: some View {
@@ -376,7 +279,7 @@ struct Preferences: View {
                 HStack {
                     VStack(alignment:.leading,spacing:3) {
                         Text(p.name).fontWeight(.medium).lineLimit(1).truncationMode(.middle).help(p.name)
-                        Text(p.address).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary)
+                        Text(p.summary).lineLimit(1).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Group {
@@ -393,7 +296,7 @@ struct Preferences: View {
 
     var body: some View {
         HStack(spacing:0) {
-            sidebar
+            sidebar.id(model.language.resolved())
             Divider().ignoresSafeArea(.container,edges:.top)
             VStack(spacing:0) {
                 HStack {
@@ -416,7 +319,7 @@ struct Preferences: View {
                     Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)
                 }
             }
-        }.frame(minWidth:650,idealWidth:690,minHeight:320,idealHeight:360)
+        }.frame(minWidth:650,idealWidth:690,minHeight:320,idealHeight:380)
     }
 }
 
@@ -426,7 +329,7 @@ struct ConfirmDelete: View {
     var body: some View {
         VStack(alignment:.leading,spacing:0) {
             Text(L("delete.title", p.name)).font(.headline).padding([.horizontal,.top],20)
-            Text(L("delete.message", p.address))
+            Text(L("delete.message", p.summary))
                 .foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true).padding(20)
             Footer(model) {
                 Button(L("action.cancel")){model.done()}.keyboardShortcut(.cancelAction)
@@ -435,5 +338,48 @@ struct ConfirmDelete: View {
                 }
             }.disabled(model.pending.contains(p.id))
         }.frame(width:450)
+    }
+}
+
+private struct ClientHelp: View {
+    @ObservedObject var model: Model
+    @ViewState private var output = ""
+    @ViewState private var pending = false
+    @ViewState private var showingHelp = false
+
+    var body: some View {
+        Section(L("options.client")) {
+            HStack {
+                Text("~/.local/bin/chisel").font(.system(.body,design:.monospaced)).textSelection(.enabled)
+                Spacer()
+                Button(L("options.help")) {
+                    pending = true
+                    let path = model.store.chisel
+                    model.queue.async {
+                        let result: String
+                        do {
+                            let version = try run(path,["--version"]).body.clean
+                            let help = try run(path,["client","--help"]).body.clean
+                            result = "Chisel " + version + "\n\n" + help
+                        } catch { result = L("error.missing",path) }
+                        DispatchQueue.main.async {
+                            output = result
+                            pending = false
+                            showingHelp = true
+                        }
+                    }
+                }.disabled(pending)
+            }
+        }.sheet(isPresented:$showingHelp) {
+            VStack(alignment:.leading) {
+                ScrollView([.horizontal,.vertical]) {
+                    Text(verbatim:output).font(.system(.body,design:.monospaced)).textSelection(.enabled)
+                }
+                HStack {
+                    Spacer()
+                    Button(L("action.close")) { showingHelp = false }.keyboardShortcut(.cancelAction)
+                }
+            }.padding().frame(width:660,height:460)
+        }
     }
 }

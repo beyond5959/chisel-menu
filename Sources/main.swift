@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Combine
 
 umask(0o077)
 let cli = Array(CommandLine.arguments.dropFirst())
@@ -67,6 +68,7 @@ private final class TunnelSheet: NSWindow {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = Model()
     let panel = NSPopover()
+    private var appearanceSubscription: AnyCancellable?
     var button: NSStatusItem!
     var window: NSWindow?
     var currentScreen: Screen?
@@ -98,6 +100,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        appearanceSubscription = model.$appearance.removeDuplicates().sink { [panel] choice in
+            let appearance = choice.native
+            NSApp.appearance = appearance
+            panel.appearance = appearance
+        }
         button=NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
         button.button?.target=self
         button.button?.action = #selector(toggle)
