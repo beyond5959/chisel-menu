@@ -27,12 +27,50 @@ struct LocalizedContent<Content: View>: View {
     }
 }
 
+private final class SettingsWindow: NSWindow {
+    // Let AppKit dim the title bar uniformly. Its button cutouts can leave
+    // bright seams on the transparent title bar when laying out a sheet.
+    private func withoutButtonCutouts(_ update: () -> Void) {
+        let visible = [ButtonType.closeButton, .miniaturizeButton, .zoomButton]
+            .compactMap { standardWindowButton($0) }.filter { !$0.isHidden }
+        visible.forEach { $0.isHidden = true }
+        defer { visible.forEach { $0.isHidden = false } }
+        update()
+    }
+
+    override func beginSheet(_ sheetWindow: NSWindow,
+                             completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil) {
+        withoutButtonCutouts { super.beginSheet(sheetWindow, completionHandler:handler) }
+    }
+
+    override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+        guard attachedSheet != nil, frame.size != frameRect.size else {
+            super.setFrame(frameRect,display:flag)
+            return
+        }
+        withoutButtonCutouts { super.setFrame(frameRect,display:flag) }
+    }
+}
+
+private final class TunnelSheet: NSWindow {
+    var canDismiss: () -> Bool = { true }
+
+    override func performClose(_ sender: Any?) {
+        guard attachedSheet == nil, canDismiss() else { return }
+        sheetParent?.endSheet(self)
+    }
+    override func cancelOperation(_ sender: Any?) {
+        performClose(sender)
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = Model()
     let panel = NSPopover()
     var button: NSStatusItem!
     var window: NSWindow?
     var currentScreen: Screen?
+    private var tunnelSheet: TunnelSheet?
     var iconState = ""
 
     func updateMenus() {
@@ -71,7 +109,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.display = { [weak self] screen in
             DispatchQueue.main.async { self?.show(screen) }
         }
-        model.done = { [weak self] in self?.window?.close() }
         model.update = { [weak self] in self?.refreshIcon() }
         model.expanded = { [weak self] in self?.panel.isShown == true || self?.window?.isVisible == true }
         model.languageChanged = { [weak self] in self?.updateMenus() }
@@ -120,7 +157,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             guard case .settings = screen else { return }
         }
         panel.performClose(nil)
-        window?.close()
         model.error="";model.notice=""
         let content: AnyView
         switch screen {
@@ -135,16 +171,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .delete(let p):
             content=AnyView(ConfirmDelete(model:model,p:p))
         }
+        if case .settings = currentScreen, let window {
+            if case .settings = screen {
+                window.makeKeyAndOrderFront(nil)
+            } else {
+                presentSheet(screen, content:content, in:window)
+            }
+            return
+        }
+        window?.close()
         currentScreen = screen
         let vc = NSHostingController(rootView:LocalizedContent(model:model,content:content))
-        let w = NSWindow(contentViewController:vc)
-        w.styleMask=[.titled,.closable,.resizable,.miniaturizable]
+        let w: NSWindow
         if case .settings = screen {
+            w = SettingsWindow(contentViewController:vc)
             w.styleMask.insert(.fullSizeContentView)
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
             w.titlebarSeparatorStyle = .none
             w.isMovableByWindowBackground = true
+        } else {
+            w = NSWindow(contentViewController:vc)
         }
         w.title=screen.title
         w.isReleasedWhenClosed=false
@@ -153,8 +200,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         w.center()
         w.collectionBehavior.insert(.moveToActiveSpace)
         self.window=w
+        model.done = { [weak w] in w?.close() }
         NSApp.activate(ignoringOtherApps:true)
         w.makeKeyAndOrderFront(nil)
+    }
+    private func presentSheet(_ screen: Screen, content: AnyView, in parent: NSWindow) {
+        // A follow-up action replaces Details and returns directly to the original list.
+        if let previous = tunnelSheet { parent.endSheet(previous) }
+        let view = TunnelSheetContent(model:model,screen:screen,content:content)
+        let vc = NSHostingController(rootView:view)
+        let sheet = TunnelSheet(contentViewController:vc)
+        sheet.styleMask = [.titled,.closable,.resizable]
+        switch screen {
+        case .editor(let p,_), .delete(let p):
+            sheet.canDismiss = { [weak model] in model?.pending.contains(p.id) != true }
+        default: break
+        }
+        sheet.title = screen.title
+        sheet.setContentSize(vc.view.fittingSize)
+        tunnelSheet = sheet
+        model.done = { [weak sheet] in sheet?.performClose(nil) }
+        parent.beginSheet(sheet) { [weak self, weak sheet, weak parent] _ in
+            guard let self, self.tunnelSheet === sheet else { return }
+            self.tunnelSheet = nil
+            self.model.done = { [weak parent] in parent?.close() }
+            self.model.error=""
+            self.model.notice=""
+        }
     }
     func windowWillClose(_ notification: Notification) {
         if notification.object as? NSWindow === window { window=nil; currentScreen=nil }

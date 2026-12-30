@@ -153,6 +153,8 @@ final class Model: ObservableObject {
     }
     func perform(_ id: String, close: Bool = false, task: @escaping (Store) throws -> Void) {
         guard !updating, !pending.contains(id) else { return }
+        // Complete the initiating window only, even if another action has opened.
+        let finish = close ? done : nil
         pending.insert(id)
         error = ""
         queue.async { [self] in
@@ -162,7 +164,7 @@ final class Model: ObservableObject {
             DispatchQueue.main.async { [self] in
                 pending.remove(id)
                 error = result
-                if result.isEmpty && close { done() }
+                if result.isEmpty { finish?() }
                 refresh()
                 DispatchQueue.main.asyncAfter(deadline:.now()+0.7) { [weak self] in self?.refresh() }
             }

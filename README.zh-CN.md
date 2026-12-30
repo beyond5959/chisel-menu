@@ -7,15 +7,15 @@
 Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地址访问远程 TCP 服务。隧道只需配置一次，之后就能在菜单栏里连接、断开或复制地址。
 
 <p align="center">
-  <a href="./docs/screenshots/menu-zh-CN.png"><img src="./docs/screenshots/menu-zh-CN.png" width="38%" align="middle" alt="Chisel Menu 菜单栏面板，显示两条已连接的隧道、一条已停止的隧道及本地地址"></a>
-  <a href="./docs/screenshots/add-tunnel-zh-CN.png"><img src="./docs/screenshots/add-tunnel-zh-CN.png" width="27%" align="middle" alt="添加隧道窗口，TCP Demo 将本地 9000 端口转发到远程 9000 端口"></a>
-  <a href="./docs/screenshots/server-setup-zh-CN.png"><img src="./docs/screenshots/server-setup-zh-CN.png" width="30%" align="middle" alt="一键配置 Chisel 服务器，部署方式选中 Docker，远程服务端口为 9000"></a>
+  <a href="./docs/screenshots/menu-zh-CN.png"><img src="./docs/screenshots/menu-zh-CN.png" width="33%" align="middle" alt="Chisel Menu 菜单栏面板，显示两条已连接和一条已停止的隧道"></a>
+  <a href="./docs/screenshots/add-tunnel-zh-CN.png"><img src="./docs/screenshots/add-tunnel-zh-CN.png" width="37%" align="middle" alt="在「隧道管理」上方打开的「添加隧道」弹窗，示例隧道 TCP Demo 转发端口 9000"></a>
+  <a href="./docs/screenshots/server-setup-zh-CN.png"><img src="./docs/screenshots/server-setup-zh-CN.png" width="25%" align="middle" alt="一键配置 Chisel 服务器，部署方式选中 Docker Compose，远程服务端口为 9000"></a>
 </p>
 
 <details>
 <summary>在 Mac 上安装 Chisel Menu</summary>
 
-**[下载 Chisel Menu v1.7.4 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.4/ChiselMenu-1.7.4-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
+**[下载 Chisel Menu v1.7.5 安装包（DMG）](https://github.com/beyond5959/chisel-menu/releases/download/v1.7.5/ChiselMenu-1.7.5-macOS-arm64.dmg)** · [最新版本](https://github.com/beyond5959/chisel-menu/releases/latest)
 
 **仅支持 Apple Silicon（arm64）**，需要 macOS 14 或更高版本。
 
@@ -57,10 +57,10 @@ Chisel Menu 是一款 macOS 菜单栏工具，让你通过 Mac 上的本地地�
 
 ## 管理隧道
 
-打开「设置 → 隧道管理」，可以查看每条隧道的本地地址、添加或编辑隧道，也可以直接查看日志。
+打开「设置 → 隧道管理」，可以查看每条隧道的本地地址。添加、编辑、删除隧道或查看详情、日志时，会在列表上方打开弹窗。完成或取消后，列表会保留原来的滚动位置。
 
 <p align="center">
-  <a href="./docs/screenshots/settings-zh-CN.png"><img src="./docs/screenshots/settings-zh-CN.png" width="560" alt="Chisel Menu 双栏设置窗口，左侧选中「隧道管理」，右侧显示三条示例隧道及其本地地址"></a>
+  <a href="./docs/screenshots/settings-zh-CN.png"><img src="./docs/screenshots/settings-zh-CN.png" width="560" alt="Chisel Menu v1.7.5 设置窗口，显示三条示例隧道及其本地地址"></a>
 </p>
 
 - 想临时停用隧道，点击「断开」。退出 Chisel Menu 后，已连接的隧道仍会运行。

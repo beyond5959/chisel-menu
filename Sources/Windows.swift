@@ -298,6 +298,24 @@ struct UpdateSettings: View {
     }
 }
 
+struct TunnelSheetContent: View {
+    @ObservedObject var model: Model
+    let screen: Screen
+    let content: AnyView
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:0) {
+            switch screen {
+            case .delete: EmptyView() // The confirmation already names the tunnel.
+            default:
+                Text(screen.title).font(.headline).lineLimit(1).truncationMode(.middle)
+                    .padding(.horizontal,20).padding(.top,16)
+            }
+            content
+        }.environment(\.locale, Locale(identifier:model.language.resolved().rawValue))
+    }
+}
+
 struct Preferences: View {
     @ObservedObject var model: Model
 
@@ -414,8 +432,8 @@ struct ConfirmDelete: View {
                 Button(L("action.cancel")){model.done()}.keyboardShortcut(.cancelAction)
                 Button(L("action.delete"),role:.destructive) {
                     model.perform(p.id,close:true) { try $0.delete(p) }
-                }.disabled(model.pending.contains(p.id))
-            }
+                }
+            }.disabled(model.pending.contains(p.id))
         }.frame(width:450)
     }
 }
