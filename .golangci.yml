@@ -1,0 +1,21 @@
+version: "2"
+
+run:
+  build-tags:
+    - mygo_nowebview
+    - fixture
+    - smoke
+
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - unused
+
+formatters:
+  enable:
+    - gofmt
+  settings:
+    gofmt:
+      simplify: true

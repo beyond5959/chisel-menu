@@ -38,14 +38,7 @@
 
 需要 macOS 14 或更高版本。DMG 安装包适用于搭载 Apple 芯片的 Mac。
 
-1. 下载并打开 [Chisel Menu 的 DMG 安装包](https://github.com/beyond5959/chisel-menu/releases/latest)，将 Chisel Menu 拖入「应用程序」。
-2. 在 [Chisel 客户端发布页](https://github.com/jpillora/chisel/releases/latest) 下载以 `darwin_arm64.gz` 结尾的文件。解压后将文件重命名为 `chisel`，在该目录打开终端并运行以下命令。
-
-   ```sh
-   mkdir -p ~/.local/bin
-   install -m 755 ./chisel \
-     ~/.local/bin/chisel
-   ```
+将 Chisel Menu 拖入「应用程序」。本分支的 MyGo 构建内置 Chisel 客户端，无需单独安装。要体验这一版，请先[从源码构建](#从源码构建)。已发布的 DMG 请按对应版本的说明安装。
 
 ### 创建第一条隧道
 
@@ -130,4 +123,6 @@
 
 ## 从源码构建
 
-安装 Xcode 命令行工具后，在项目根目录运行 `./build.sh`，将生成的 `.build/ChiselMenu.app` 拖入「应用程序」。
+在 macOS 上安装 Go，在仓库根目录运行 `./build.sh`。脚本以 `CGO_ENABLED=0` 编译应用和内置 Chisel 客户端，并为生成的 `.build/ChiselMenu.app` 做本地签名。
+
+`./build.sh preview` 会生成使用独立配置的预览版，适合在保留原有隧道的同时试用。[查看开发与测试说明](./docs/development.md)

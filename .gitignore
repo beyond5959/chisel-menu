@@ -1,3 +1,14 @@
-.build/
+/.build/
+/bin/
+/dist/
+/vendor/
+/chisel-menu
+/loopback
+/testserver
+*.test
+coverage.out
+coverage.html
+go.work.sum
+__pycache__/
 .DS_Store
 *.xcuserstate
