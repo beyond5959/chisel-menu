@@ -1,0 +1,384 @@
+
+/* action */
+"action.add" = "添加隧道";
+"action.addMenu" = "添加隧道…";
+"action.back" = "返回";
+"action.cancel" = "取消";
+"action.close" = "关闭";
+"action.closeWindow" = "关闭窗口";
+"action.configFolder" = "打开配置目录";
+"action.connect" = "连接";
+"action.connectName" = "连接 %@";
+"action.copy" = "复制";
+"action.copyAddress" = "复制监听地址";
+"action.cut" = "剪切";
+"action.delete" = "删除";
+"action.deleteMenu" = "删除隧道…";
+"action.deleteName" = "删除 %@";
+"action.deleteShort" = "删除…";
+"action.details" = "详情";
+"action.detailsMenu" = "隧道详情…";
+"action.disconnect" = "断开";
+"action.disconnectLong" = "断开连接";
+"action.disconnectName" = "断开 %@";
+"action.done" = "完成";
+"action.duplicate" = "复制为新隧道…";
+"action.edit" = "编辑";
+"action.editMenu" = "编辑隧道…";
+"action.editTunnel" = "编辑隧道";
+"action.logs" = "日志";
+"action.logsMenu" = "查看日志…";
+"action.more" = "更多操作";
+"action.moreName" = "%@ 更多操作";
+"action.paste" = "粘贴";
+"action.quit" = "退出 Chisel Menu";
+"action.reconnect" = "重新连接";
+"action.redo" = "重做";
+"action.save" = "保存";
+"action.saveChanges" = "保存更改";
+"action.saveConnect" = "保存并连接";
+"action.selectAll" = "全选";
+"action.settings" = "设置";
+"action.undo" = "撤销";
+"action.viewLog" = "查看日志";
+
+/* appearance */
+"appearance.dark" = "深色";
+"appearance.light" = "浅色";
+"appearance.system" = "跟随系统";
+
+/* auth */
+"auth.help" = "填写 Chisel 连接凭据。只有当前 Mac 用户可以读取本地凭据文件。";
+"auth.hint" = "Chisel 认证密码";
+"auth.keep" = "留空保留已有密码";
+"auth.password" = "密码";
+"auth.reenter" = "请重新输入密码";
+"auth.remove" = "确认移除已保存的隧道认证";
+"auth.title" = "隧道认证";
+"auth.user" = "用户名";
+"auth.userHint" = "无认证时留空";
+
+/* cli */
+"cli.help" = "可用操作为 run、start、stop、restart、status、retry 和 stats";
+"cli.invalid" = "命令参数不正确";
+
+/* delete */
+"delete.message" = "将断开 \"%@\" 并删除本地配置、隧道凭据和日志。服务器不受影响。";
+"delete.title" = "删除「%@」？";
+
+/* details */
+"details.address" = "本地地址";
+"details.configured" = "已配置";
+"details.login" = "登录时自动连接";
+"details.manager" = "管理方式";
+"details.off" = "关闭";
+"details.on" = "开启";
+"details.remote" = "远程服务地址";
+"details.status" = "连接状态";
+"details.unset" = "未设置";
+
+/* editor */
+"editor.connect" = "保存后立即连接";
+"editor.login" = "登录 Mac 时自动连接";
+"editor.name" = "名称";
+"editor.nameHint" = "如 TCP Demo";
+"editor.pin" = "服务端指纹";
+"editor.pinHelp" = "从可信的服务器启动日志获取 Fingerprint，HTTP 和 WS 默认必填";
+"editor.pinHint" = "SHA-256，建议填写";
+"editor.reconnect" = "保存时会重新连接，所有规则的现有连接都会中断。";
+"editor.server" = "服务地址";
+"editor.serverSection" = "Chisel 服务器";
+"editor.setup" = "一键配置服务器…";
+"editor.unchanged" = "仅修改名称或登录选项不会中断当前连接。";
+
+/* error */
+"error.authFormat" = "认证文件格式错误";
+"error.authMismatch" = "认证用户名与配置不一致";
+"error.authPermissions" = "请检查认证和 HTTP 配置文件的所有者与权限，仅允许当前用户读写。";
+"error.busy" = "无法在 Mac 上监听 %@，请检查地址和端口占用情况。";
+"error.changed" = "配置已更改，请刷新后重试";
+"error.credentials" = "请检查用户名和密码中的特殊字符";
+"error.directory" = "无效的配置目录";
+"error.duplicateName" = "已存在同名隧道，请换一个名称";
+"error.exists" = "配置已存在，请刷新";
+"error.id" = "无效的隧道标识";
+"error.launchFile" = "找不到启动文件，请检查配置";
+"error.launchctl" = "launchctl %@ 失败 · %@";
+"error.listenAddress" = "监听地址请填内网 IPv4 或 127.0.0.1，留空自动检测。";
+"error.listenPort" = "监听端口应为 1024–65535 的整数。";
+"error.localPort" = "本地端口应为 1 至 65535 的整数";
+"error.mismatch" = "配置结果与当前服务端监听设置或转发规则不符，请核对后重试。";
+"error.missing" = "找不到 %@";
+"error.missingScript" = "缺少服务器配置脚本，请重新安装应用。";
+"error.name" = "请填写隧道名称，最多 56 个字符";
+"error.occupied" = "无法监听 %@，请检查地址和端口占用情况。";
+"error.password" = "新建连接或更改服务器身份、用户名或 TLS 信任设置后，需要重新输入密码。";
+"error.pin" = "请填写 Base64 SHA-256 指纹或完整的旧版指纹。";
+"error.pinRequired" = "HTTP / WS 连接需要填入服务端指纹";
+"error.process" = "无法确认隧道进程状态，请稍后重试";
+"error.profile" = "配置标识不匹配";
+"error.reenter" = "请重新填写 Chisel 密码";
+"error.remotePort" = "远程服务端口应为 1 至 65535 的整数。";
+"error.reopen" = "配置已更改，请重新打开编辑器";
+"error.result" = "请复制终端中以 CHISEL1: 开头的完整一行。";
+"error.rollback" = "%@ · 恢复时出错 %@";
+"error.samePort" = "Chisel 监听地址与 TCP 目标或反向监听地址冲突，请更换地址或端口。";
+"error.sandbox" = "隔离目录禁止调用 launchctl";
+"error.savedAddress" = "原配置中的远程服务地址无效，请重新添加隧道。";
+"error.start" = "无法启动 Chisel，请检查 %@";
+"error.symlink" = "不支持链接目录";
+"error.timeout" = "停止超时，请刷新后再试";
+"error.url" = "请填写 HTTP(S) 或 WS(S) 地址。请单独填写凭据，在「高级」中填写查询参数。";
+"error.user" = "填写密码时也要填写用户名";
+
+/* language */
+"language.system" = "跟随系统";
+
+/* logs */
+"logs.empty" = "暂无日志";
+"logs.filter" = "筛选日志";
+"logs.finder" = "在访达中显示";
+"logs.follow" = "跟随末尾";
+"logs.live" = "实时刷新";
+"logs.noResults" = "没有匹配的日志";
+"logs.tail" = "最近 64 KB";
+
+/* menu */
+"menu.accessibility" = "Chisel 隧道";
+"menu.empty" = "添加第一条 Chisel 隧道";
+"menu.noResults" = "没有匹配的隧道";
+"menu.quitHelp" = "退出菜单栏工具，保持隧道运行";
+"menu.quitLabel" = "退出 Chisel 菜单栏";
+"menu.refresh" = "刷新隧道状态";
+"menu.search" = "搜索名称、主机或端口";
+"menu.settingsHelp" = "语言、登录启动与隧道设置";
+"menu.summary" = "%@ / %@ 条隧道已连接";
+"menu.tooltip" = "Chisel · %@/%@ 已连接";
+
+/* notice */
+"notice.copied" = "已复制 %@";
+"notice.refreshed" = "已刷新";
+
+/* ports */
+"ports.conflict" = "监听地址 %@ 已分配给「%@」，请更换地址或端口。";
+"ports.custom" = "自定义本地端口";
+"ports.enableCustom" = "本地端口 %@ 已分配给「%@」，请自定义本地端口。";
+"ports.free" = "请选择 Mac 上的空闲端口。";
+"ports.help" = "填写 TCP 服务在 Chisel 服务器上监听的端口，例如 9000。";
+"ports.savedAddress" = "沿用原配置中的远程服务地址 %@";
+"ports.local" = "本地端口";
+"ports.localHint" = "如 19000";
+"ports.preview" = "本机 %@ → 远程 TCP 端口 %@";
+"ports.remote" = "远程服务端口";
+"ports.remoteHint" = "如 9000";
+"ports.same" = "本地默认使用相同端口。端口已占用时可自定义本地端口。";
+"ports.title" = "TCP 转发";
+
+/* settings */
+"settings.appearance" = "外观";
+"settings.general" = "通用";
+"settings.independent" = "同一连接的规则共用一个客户端。退出菜单栏工具不会断开后台连接。";
+"settings.language" = "界面语言";
+"settings.login" = "登录 Mac 时打开菜单栏工具";
+"settings.tunnels" = "隧道管理";
+
+/* setup */
+"setup.auto" = "自动检测内网地址";
+"setup.autoIPv4" = "自动检测内网 IPv4";
+"setup.bind" = "监听地址";
+"setup.editRules" = "编辑规则…";
+"setup.flags" = "服务端选项";
+"setup.reverseScope" = "反向规则授权服务器上的监听地址和端口，目标由客户端指定。客户端连接后才开始监听。";
+"setup.socksScope" = "SOCKS5 允许通过代理访问服务端可达的目标，普通和带 UDP 的 SOCKS5 共用此权限。";
+"setup.changed" = "当前规则所需的权限与已导入的配置不一致，连接前请核对服务端配置。";
+"setup.reverseSocks" = "能访问反向 SOCKS5 监听端口的用户可以通过这台 Mac 访问目标。";
+"setup.lowPorts" = "反向监听端口低于 1024，安装时将为服务添加 NET_BIND_SERVICE 权限。";
+"setup.confirm" = "1   核对规则和服务端权限";
+"setup.copied" = "已复制，请在服务器终端执行。";
+"setup.copy" = "复制配置命令";
+"setup.copyError" = "无法写入剪贴板，请重试。";
+"setup.copyResult" = "3   复制终端输出中以 CHISEL1: 开头的整行";
+"setup.deployment" = "部署方式";
+"setup.native" = "Linux 原生";
+"setup.containerHelp" = "在 SSH 终端执行命令，生成凭据并启动 Chisel。容器使用 Host 网络，可访问宿主机本地服务。Docker 启动后会自动恢复容器，手动停止的除外。";
+"setup.requiresDocker" = "需要 sudo、Python 3.8+ 和 Linux 上的 Docker Engine。自动检测地址需要 ip 命令。";
+"setup.requiresCompose" = "需要 sudo、Python 3.8+、Docker Engine 和 Docker Compose 插件。自动检测地址需要 ip 命令。";
+"setup.example" = "如果 HTTPS 网关将 443 转发到 Chisel 的 8080 端口，这里填 8080。";
+"setup.fill" = "自动填入用户名、密码和服务端指纹";
+"setup.imported" = "已导入 %@:%@ 的认证和指纹，请核对服务地址。";
+"setup.listener" = "Chisel 监听设置";
+"setup.paste" = "粘贴配置结果";
+"setup.port" = "Chisel 监听端口";
+"setup.preview" = "预览命令…";
+"setup.previewTitle" = "服务器配置命令";
+"setup.replace" = "替换并导入";
+"setup.replacePrompt" = "替换当前草稿中的认证和指纹？";
+"setup.requires" = "需要 sudo、Python 3.8+、systemd 247+ 和 GitHub 下载权限。自动检测地址需要 ip 命令。";
+"setup.run" = "2   在 Linux 上执行命令";
+"setup.runHelp" = "在新服务器的 SSH 终端粘贴并执行。命令会校验安装包、生成独立凭据、启动服务并设置开机自启。不会覆盖已有服务或修改网关和防火墙。";
+"setup.scope" = "Chisel 按目标地址和端口授权正向转发，TCP 和 UDP 共用一项权限。命令将创建新服务。";
+"setup.sensitive" = "结果包含密码，请勿分享。导入成功后会清空本次剪贴板内容。";
+"setup.title" = "一键配置 Chisel 服务器";
+"setup.unavailable" = "无法读取命令";
+
+/* state */
+"state.connected" = "已连接";
+"state.connecting" = "连接中";
+"state.error" = "需检查";
+"state.latency" = "上次建立连接时 Chisel 测得的握手延迟";
+"state.opening" = "正在建立连接";
+"state.stopped" = "已停止";
+"state.unreadable" = "无法读取 launchd 任务";
+"state.waiting" = "等待系统启动任务";
+
+/* tunnel */
+"tunnel.copyName" = "%@ 副本";
+
+/* updates */
+"updates.title" = "软件更新";
+"updates.version" = "Chisel Menu %@";
+"updates.check" = "检查更新";
+"updates.checking" = "正在检查…";
+"updates.current" = "Chisel Menu 已是最新版本。";
+"updates.available" = "发现新版本 %@";
+"updates.notes" = "发行说明";
+"updates.install" = "立即更新";
+"updates.hint" = "仅重启菜单程序，现有隧道将保持连接。";
+"updates.notReady" = "安装包或校验文件暂不可用，请稍后重新检查。";
+"updates.downloading" = "正在下载更新…";
+"updates.verifying" = "正在校验安装包…";
+"updates.restarting" = "正在安装并重新打开 Chisel Menu…";
+"updates.updated" = "已更新至 %@。";
+"updates.downloadFailed" = "无法下载安装包或校验文件，请稍后重试。";
+"updates.invalid" = "更新校验未通过，请重新检查更新。";
+"updates.incompatible" = "此更新需要 Apple Silicon 和兼容的 macOS 版本。";
+"updates.location" = "无法替换应用，请检查磁盘空间和写入权限，或从发行说明手动安装。";
+"updates.launchFailed" = "新版未能启动，已恢复原版本。";
+"updates.recovery" = "自动恢复失败，原版本已保存在 %@。";
+"updates.failed" = "无法检查更新，请稍后重试。";
+"updates.releases" = "前往 GitHub";
+
+/* window */
+"window.delete" = "删除隧道";
+"window.details" = "%@ · 隧道详情";
+"window.logs" = "%@ · 连接日志";
+"window.settings" = "Chisel Menu 设置";
+
+/* Linux server setup */
+"installer.address" = "请使用内网 IPv4 或 127.0.0.1";
+"installer.checksum" = "发布包 SHA-256 校验失败";
+"installer.conflict" = "Chisel 与远程服务不能监听同一地址的同一端口";
+"installer.docker" = "Docker Engine 不可用，请安装 Docker 并启动本机 Docker 服务。";
+"installer.composeFile" = "Compose 配置文件已保存到 {}";
+"installer.compose" = "请安装 Docker Compose 插件（docker compose）后重试。";
+"installer.image" = "正在按镜像摘要检查 Chisel {}…";
+"installer.containerVerify" = "容器启动或指纹校验失败，请检查 Docker 和监听地址。";
+"installer.containerStarted" = "容器 {} 已启动，监听 {}:{}，配置 {} 项规则（Host 网络，除非手动停止，否则自动重启）。";
+"installer.cleanup" = "清理未完成，请检查 Docker 和 {} 后重试。";
+"installer.detect" = "无法确定唯一内网地址，请在 Chisel Menu 指定监听 IP";
+"installer.download" = "正在下载并校验 Chisel {} ({})…";
+"installer.existing" = "{} 已存在，未改动原配置。请选择其他端口";
+"installer.failed" = "配置失败：{}";
+"installer.platform" = "需要 x86_64 或 ARM64 Linux 的管理员权限";
+"installer.listener" = "无法监听 {}:{}/{}（{}）";
+"installer.port" = "端口无效";
+"installer.remote" = "服务端权限或转发地址无效。";
+"installer.sensitive" = "仅将下一整行复制回 Chisel Menu，包含隧道密码，请勿分享。";
+"installer.started" = "已启动 {}，监听 {}:{}，配置 {} 项规则，已设置开机启动。";
+"installer.startup" = "未找到新服务的启动记录";
+"installer.systemd" = "需要 systemd 247 或更新版本";
+"installer.terminal" = "请在可信终端内执行，避免凭据写入日志";
+"installer.verify" = "服务启动或指纹检查失败，请查看系统日志";
+
+/* Client */
+"action.runCopy" = "复制运行命令";
+"action.runCopied" = "已复制运行命令";
+"action.stats" = "将统计信息写入日志";
+"action.retry" = "立即重试";
+"editor.connection" = "连接";
+"editor.advanced" = "高级";
+"state.foreground" = "仅前台运行";
+"state.listener" = "未检测到监听地址 %@，请查看日志。";
+"state.exited" = "客户端已退出，请查看日志或重新连接。";
+"rule.count" = "转发规则（%@）";
+"rule.add" = "添加规则";
+"rule.remove" = "移除规则";
+"rule.shared" = "所有规则共用一个连接、认证信息和重试策略。选中规则即可编辑。";
+"rule.edit" = "当前规则";
+"rule.kind" = "协议或模式";
+"rule.direction" = "转发方向";
+"rule.forward" = "Mac → 服务器";
+"rule.reverse" = "服务器 → Mac";
+"rule.macTarget" = "Mac 侧目标地址";
+"rule.serverTarget" = "服务器侧目标地址";
+"rule.targetPort" = "目标端口";
+"rule.macBind" = "Mac 监听地址";
+"rule.serverBind" = "服务器监听地址";
+"rule.custom" = "自定义监听端口";
+"rule.listenPort" = "监听端口";
+"rule.exposed" = "其他设备可能访问此监听地址，请检查网络和防火墙设置。";
+"rule.reverseHelp" = "服务端需要开启反向转发（--reverse）。";
+"rule.socksHelp" = "服务端需要开启 --socks5，并允许此用户访问 socks。";
+"rule.udpHelp" = "两端均需支持 UDP ASSOCIATE。TCP 和 UDP 使用相同的监听端口。";
+"rule.stdioLimit" = "每个连接只能有一条 stdio 规则，且只能正向转发。";
+"rule.foreground" = "含 stdio 的连接需整体在终端前台运行。保存后复制运行命令即可使用，不支持后台启动。";
+"rule.required" = "请至少添加一条规则，且规则标识不能重复。";
+"rule.duplicate" = "监听地址 %@ 与另一条规则冲突。";
+"rule.problem" = "规则 %@ · %@";
+"rule.listenPortError" = "监听端口应为 1 至 65535 的整数。";
+"rule.targetPortError" = "目标端口应为 1 至 65535 的整数。";
+"rule.bindError" = "请填写有效的监听 IP 或主机名。";
+"rule.targetError" = "请填写有效的目标 IP 或主机名。";
+"options.network" = "代理和 HTTP";
+"options.proxy" = "HTTP 或 SOCKS5 代理";
+"options.query" = "URL 查询参数";
+"options.headers" = "请求头，每行填写一个 Name: Value";
+"options.httpHelp" = "代理凭据和查询值请使用 URL 编码。日志可能包含网址，请妥善保管。";
+"options.invalid" = "客户端选项不能包含控制字符。";
+"options.headerError" = "请每行填写一个有效的 HTTP 请求头，名称后需有冒号。";
+"options.proxyError" = "请填写有效的 HTTP 或 SOCKS5 代理地址。";
+"options.hostError" = "请检查 Host 和 SNI 的值。";
+"options.legacy" = "这是旧版指纹，建议使用服务器的 SHA-256 指纹。";
+"options.choose" = "选择文件";
+"options.ca" = "CA 证书包";
+"options.cert" = "客户端证书";
+"options.key" = "客户端私钥";
+"options.tlsHelp" = "请使用 HTTPS 或 WSS。启用双向 TLS 时需同时选择 PEM 格式的客户端证书和私钥。";
+"options.skipVerify" = "跳过 TLS 证书验证";
+"options.skipWarning" = "Chisel 将接受任意 TLS 证书，请通过可信渠道核对服务端指纹。";
+"options.tlsError" = "TLS 选项仅适用于 HTTPS 或 WSS。";
+"options.pairError" = "请同时指定客户端证书和私钥。";
+"options.caError" = "请移除 CA 证书包或恢复 TLS 验证。";
+"options.pathError" = "TLS 文件需使用绝对路径。";
+"options.retry" = "心跳与重试";
+"options.keepalive" = "心跳间隔";
+"options.maxRetry" = "最大重试次数";
+"options.minDelay" = "最小重试间隔";
+"options.maxDelay" = "最大重试间隔";
+"options.unlimited" = "不限";
+"options.retryHelp" = "时长可填 250ms、25s 或 1m30s。心跳设为 0s 可关闭。设置重试上限后，客户端退出时不会自动重启。";
+"options.durationError" = "请填写有效时长，例如 250ms、25s 或 1m30s。";
+"options.retryError" = "重试次数请填非负整数，留空表示不限。";
+"options.diagnostics" = "诊断";
+"options.verbose" = "详细日志";
+"options.pid" = "生成 chisel.pid";
+"options.pidHelp" = "PID 文件保存在此连接的配置目录中。";
+"options.tuning" = "客户端环境变量";
+"options.default" = "默认";
+"options.client" = "Chisel 客户端";
+"options.help" = "版本与帮助…";
+"options.envError" = "请检查客户端环境变量 %@。";
+"options.identity" = "TLS 与服务端身份";
+"options.unpinned" = "允许 HTTP 或 WS 不填写指纹";
+"options.pinWarning" = "使用 HTTP 或 WS 且未提供指纹时，Chisel 无法确认服务端身份。";
+"options.tuningHelp" = "留空使用客户端默认值。悬停查看用途，超时需填写单位，大小以字节为单位。";
+"options.WS_TIMEOUT" = "WebSocket 握手超时";
+"options.SSH_TIMEOUT" = "SSH 握手超时";
+"options.SSH_WAIT" = "等待 SSH 连接就绪的时长";
+"options.PING_TIMEOUT" = "心跳响应超时";
+"options.DIAL_TIMEOUT" = "TCP 连接、SOCKS 握手和 UDP DNS 超时";
+"options.WS_READ_LIMIT" = "WebSocket 消息大小上限，填 0 取消限制。";
+"options.WS_BUFF_SIZE" = "WebSocket 读写缓冲区大小";
+"options.UDP_MAX_SIZE" = "UDP 包大小上限";
+"options.UDP_DEADLINE" = "UDP 空闲超时";
+"options.UDP_MAX_CONNS" = "UDP 并发流数上限";

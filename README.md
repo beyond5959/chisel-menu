@@ -38,14 +38,7 @@
 
 Requires macOS 14 or later. The DMG is for Macs with Apple silicon.
 
-1. Download and open the [Chisel Menu DMG](https://github.com/beyond5959/chisel-menu/releases/latest). Drag Chisel Menu to Applications.
-2. On the [Chisel client release page](https://github.com/jpillora/chisel/releases/latest), download the file ending in `darwin_arm64.gz`. Rename the extracted file to `chisel`, then run these commands from its folder in Terminal.
-
-   ```sh
-   mkdir -p ~/.local/bin
-   install -m 755 ./chisel \
-     ~/.local/bin/chisel
-   ```
+Drag Chisel Menu to Applications. The MyGo build on this branch includes the Chisel client. To try it, [build from source](#build-from-source). For published DMGs, follow the installation instructions for that release.
 
 ### Create your first tunnel
 
@@ -130,4 +123,6 @@ Leave the username and password blank if the server doesn’t use authentication
 
 ## Build from source
 
-Install Xcode Command Line Tools and run `./build.sh` from the project root. Drag the resulting `.build/ChiselMenu.app` to Applications.
+Install Go on macOS and run `./build.sh` from the project root. The script builds the app and its embedded Chisel client with `CGO_ENABLED=0` and signs `.build/ChiselMenu.app` locally.
+
+To try the app with a separate set of profiles, run `./build.sh preview`. See the [development and testing guide](./docs/development.md).

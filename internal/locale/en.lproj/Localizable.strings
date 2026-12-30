@@ -1,0 +1,384 @@
+
+/* action */
+"action.add" = "Add Tunnel";
+"action.addMenu" = "Add Tunnel…";
+"action.back" = "Back";
+"action.cancel" = "Cancel";
+"action.close" = "Close";
+"action.closeWindow" = "Close Window";
+"action.configFolder" = "Open Config Folder";
+"action.connect" = "Connect";
+"action.connectName" = "Connect %@";
+"action.copy" = "Copy";
+"action.copyAddress" = "Copy Listening Address";
+"action.cut" = "Cut";
+"action.delete" = "Delete";
+"action.deleteMenu" = "Delete Tunnel…";
+"action.deleteName" = "Delete %@";
+"action.deleteShort" = "Delete…";
+"action.details" = "Details";
+"action.detailsMenu" = "Tunnel Details…";
+"action.disconnect" = "Disconnect";
+"action.disconnectLong" = "Disconnect";
+"action.disconnectName" = "Disconnect %@";
+"action.done" = "Done";
+"action.duplicate" = "Duplicate Tunnel…";
+"action.edit" = "Edit";
+"action.editMenu" = "Edit Tunnel…";
+"action.editTunnel" = "Edit Tunnel";
+"action.logs" = "Log";
+"action.logsMenu" = "View Log…";
+"action.more" = "More Actions";
+"action.moreName" = "More actions for %@";
+"action.paste" = "Paste";
+"action.quit" = "Quit Chisel Menu";
+"action.reconnect" = "Reconnect";
+"action.redo" = "Redo";
+"action.save" = "Save";
+"action.saveChanges" = "Save Changes";
+"action.saveConnect" = "Save and Connect";
+"action.selectAll" = "Select All";
+"action.settings" = "Settings";
+"action.undo" = "Undo";
+"action.viewLog" = "View Log";
+
+/* appearance */
+"appearance.dark" = "Dark";
+"appearance.light" = "Light";
+"appearance.system" = "Follow System";
+
+/* auth */
+"auth.help" = "Enter your Chisel credentials. Only your Mac account can read the credentials file.";
+"auth.hint" = "Chisel password";
+"auth.keep" = "Leave blank to keep the current password";
+"auth.password" = "Password";
+"auth.reenter" = "Re-enter your password";
+"auth.remove" = "Remove the saved tunnel credentials";
+"auth.title" = "Tunnel Authentication";
+"auth.user" = "Username";
+"auth.userHint" = "Leave blank for no authentication";
+
+/* cli */
+"cli.help" = "Available actions include run, start, stop, restart, status, retry and stats.";
+"cli.invalid" = "Invalid command arguments.";
+
+/* delete */
+"delete.message" = "This will disconnect %@ and remove its local settings, credentials and log. The server will stay unchanged.";
+"delete.title" = "Delete “%@”?";
+
+/* details */
+"details.address" = "Local Address";
+"details.configured" = "Configured";
+"details.login" = "Connect at Login";
+"details.manager" = "Managed By";
+"details.off" = "Off";
+"details.on" = "On";
+"details.remote" = "Remote Service Address";
+"details.status" = "Status";
+"details.unset" = "Not Set";
+
+/* editor */
+"editor.connect" = "Connect After Saving";
+"editor.login" = "Connect at Login";
+"editor.name" = "Name";
+"editor.nameHint" = "e.g. TCP Demo";
+"editor.pin" = "Server Fingerprint";
+"editor.pinHelp" = "Get the fingerprint from trusted server logs. Required by default for HTTP and WS.";
+"editor.pinHint" = "SHA-256 (recommended)";
+"editor.reconnect" = "Saving interrupts all active rules on this connection.";
+"editor.server" = "Server URL";
+"editor.serverSection" = "Chisel Server";
+"editor.setup" = "Set Up Server…";
+"editor.unchanged" = "Changing the name or login setting keeps the tunnel connected.";
+
+/* error */
+"error.authFormat" = "Invalid credentials file format.";
+"error.authMismatch" = "The saved username does not match the credentials.";
+"error.authPermissions" = "Only your account should be able to read the credential and HTTP files.";
+"error.busy" = "Cannot bind %@ on this Mac. Check the address and port.";
+"error.changed" = "Settings changed. Refresh and try again.";
+"error.credentials" = "Check the username and password for invalid characters.";
+"error.directory" = "Invalid configuration folder.";
+"error.duplicateName" = "A tunnel with this name already exists. Choose another name.";
+"error.exists" = "This configuration already exists. Refresh the list.";
+"error.id" = "Invalid tunnel identifier.";
+"error.launchFile" = "Launch file missing. Check the tunnel settings.";
+"error.launchctl" = "launchctl %@ failed · %@";
+"error.listenAddress" = "Enter a private IPv4 address or 127.0.0.1, or leave blank for automatic detection.";
+"error.listenPort" = "Enter a listen port from 1024 to 65535.";
+"error.localPort" = "Enter a local port from 1 to 65535.";
+"error.mismatch" = "The setup result does not match the current server listener or rules. Check the settings and retry.";
+"error.missing" = "Could not find %@";
+"error.missingScript" = "The setup script is missing. Reinstall Chisel Menu.";
+"error.name" = "Enter a tunnel name of up to 56 characters.";
+"error.occupied" = "Cannot listen on %@. Check the address and port.";
+"error.password" = "Re-enter your password after changing server identity, user or TLS trust settings.";
+"error.pin" = "Use a Base64 SHA-256 fingerprint or a full legacy fingerprint.";
+"error.pinRequired" = "HTTP and WS connections require a server fingerprint.";
+"error.process" = "Could not check the tunnel process. Try again later.";
+"error.profile" = "The profile identifier does not match.";
+"error.reenter" = "Re-enter the Chisel password.";
+"error.remotePort" = "Enter a remote service port from 1 to 65535.";
+"error.reopen" = "Settings changed. Reopen the editor.";
+"error.result" = "Copy the entire line starting with CHISEL1: from the terminal.";
+"error.rollback" = "%@ · Restore failed: %@";
+"error.samePort" = "The gateway conflicts with a TCP target or reverse listener. Change its address or port.";
+"error.sandbox" = "launchctl is disabled in an isolated folder.";
+"error.savedAddress" = "Invalid saved service address. Add the tunnel again.";
+"error.start" = "Could not start Chisel. Check %@";
+"error.symlink" = "Linked configuration folders are unsupported.";
+"error.timeout" = "Timed out while stopping. Refresh and try again.";
+"error.url" = "Enter an HTTP(S) or WS(S) URL. Enter query parameters under Advanced and credentials separately.";
+"error.user" = "Enter a username with the password.";
+
+/* language */
+"language.system" = "System Default";
+
+/* logs */
+"logs.empty" = "No log entries yet";
+"logs.filter" = "Filter log";
+"logs.finder" = "Show in Finder";
+"logs.follow" = "Follow Tail";
+"logs.live" = "Live Updates";
+"logs.noResults" = "No matching log entries";
+"logs.tail" = "Last 64 KB";
+
+/* menu */
+"menu.accessibility" = "Chisel Tunnels";
+"menu.empty" = "Add your first Chisel tunnel";
+"menu.noResults" = "No matching tunnels";
+"menu.quitHelp" = "Quit Chisel Menu and keep tunnels running";
+"menu.quitLabel" = "Quit Chisel Menu";
+"menu.refresh" = "Refresh tunnel status";
+"menu.search" = "Search names, hosts or ports";
+"menu.settingsHelp" = "Language, login and tunnel settings";
+"menu.summary" = "%@ / %@ connected";
+"menu.tooltip" = "Chisel · %@/%@ connected";
+
+/* notice */
+"notice.copied" = "Copied %@";
+"notice.refreshed" = "Refreshed";
+
+/* ports */
+"ports.conflict" = "Listener %@ is already assigned to “%@”.";
+"ports.custom" = "Use a Custom Local Port";
+"ports.enableCustom" = "Port %@ is in use by “%@”. Enable a custom local port.";
+"ports.free" = "Choose an available port on this Mac.";
+"ports.help" = "Enter the port the TCP service listens on, such as 9000.";
+"ports.savedAddress" = "Keeping the saved remote address %@";
+"ports.local" = "Local Port";
+"ports.localHint" = "e.g. 19000";
+"ports.preview" = "Local %@ → remote TCP port %@";
+"ports.remote" = "Remote Service Port";
+"ports.remoteHint" = "e.g. 9000";
+"ports.same" = "Both ports match by default. Choose a custom local port if needed.";
+"ports.title" = "TCP Forwarding";
+
+/* settings */
+"settings.appearance" = "Appearance";
+"settings.general" = "General";
+"settings.independent" = "Rules in one connection share a client. Background connections stay up when you quit Chisel Menu.";
+"settings.language" = "Language";
+"settings.login" = "Open Chisel Menu at Login";
+"settings.tunnels" = "Manage Tunnels";
+
+/* setup */
+"setup.auto" = "Automatic";
+"setup.autoIPv4" = "Detect Private IPv4 Automatically";
+"setup.bind" = "Listen Address";
+"setup.editRules" = "Edit Rules…";
+"setup.flags" = "Server Options";
+"setup.reverseScope" = "Reverse rules authorize the server listener. The client chooses its destination. The listener opens when the client connects.";
+"setup.socksScope" = "SOCKS5 grants proxy access to destinations reachable from the server. Both SOCKS5 modes share this permission.";
+"setup.changed" = "The server permissions have changed since you imported credentials. Check the server configuration before connecting.";
+"setup.reverseSocks" = "Reverse SOCKS5 lets users of the server listener reach destinations through this Mac.";
+"setup.lowPorts" = "A reverse port below 1024 requires the service to receive NET_BIND_SERVICE.";
+"setup.confirm" = "1   Review rules and server permissions";
+"setup.copied" = "Copied. Run it on the server.";
+"setup.copy" = "Copy Command";
+"setup.copyError" = "Could not copy to the clipboard. Try again.";
+"setup.copyResult" = "3   Copy the entire line starting with CHISEL1:";
+"setup.deployment" = "Deployment";
+"setup.native" = "Linux (systemd)";
+"setup.containerHelp" = "Run over SSH to create credentials and start Chisel. Host networking lets Chisel reach the host’s local services. Docker restarts it unless you stop it manually.";
+"setup.requiresDocker" = "Requires sudo, Python 3.8+ and Docker Engine on Linux. Auto-detection uses the ip command.";
+"setup.requiresCompose" = "Requires sudo, Python 3.8+, Docker Engine and the Docker Compose plugin on Linux. Auto-detection uses the ip command.";
+"setup.example" = "If the HTTPS gateway forwards port 443 to Chisel on port 8080, enter 8080 here.";
+"setup.fill" = "Fill in credentials and fingerprint";
+"setup.imported" = "Imported credentials and fingerprint for %@:%@. Check the server URL.";
+"setup.listener" = "Chisel Listener Settings";
+"setup.paste" = "Paste Result";
+"setup.port" = "Chisel Listen Port";
+"setup.preview" = "Preview Command…";
+"setup.previewTitle" = "Server Setup Command";
+"setup.replace" = "Replace and Import";
+"setup.replacePrompt" = "Replace the credentials and fingerprint in this draft?";
+"setup.requires" = "Requires sudo, Python 3.8+, systemd 247+ and GitHub access. Automatic address detection requires the ip command.";
+"setup.run" = "2   Run the command on Linux";
+"setup.runHelp" = "Run this over SSH to verify and install Chisel, create credentials, start it and enable it at boot. Existing services, gateways and firewalls stay unchanged.";
+"setup.scope" = "Chisel authorizes each forward destination by host and port. TCP and UDP share that permission. This command creates a new service.";
+"setup.sensitive" = "This line contains a password. Keep it private. The clipboard is cleared after import.";
+"setup.title" = "Set Up Chisel Server";
+"setup.unavailable" = "Could not load the command.";
+
+/* state */
+"state.connected" = "Connected";
+"state.connecting" = "Connecting";
+"state.error" = "Needs Attention";
+"state.latency" = "Handshake latency measured by Chisel when it last connected";
+"state.opening" = "Establishing a connection…";
+"state.stopped" = "Stopped";
+"state.unreadable" = "Could not read the launchd job.";
+"state.waiting" = "Waiting for macOS to start the job.";
+
+/* tunnel */
+"tunnel.copyName" = "%@ Copy";
+
+/* updates */
+"updates.title" = "Software Update";
+"updates.version" = "Chisel Menu %@";
+"updates.check" = "Check for Updates";
+"updates.checking" = "Checking…";
+"updates.current" = "Chisel Menu is up to date.";
+"updates.available" = "Version %@ available";
+"updates.notes" = "Release Notes";
+"updates.install" = "Update Now";
+"updates.hint" = "Only the menu app will restart. Your tunnels will stay connected.";
+"updates.notReady" = "The installer or its checksum is unavailable. Check again later.";
+"updates.downloading" = "Downloading the update…";
+"updates.verifying" = "Verifying the installer…";
+"updates.restarting" = "Installing and reopening Chisel Menu…";
+"updates.updated" = "Updated to version %@.";
+"updates.downloadFailed" = "Couldn’t download the installer or its checksum. Try again later.";
+"updates.invalid" = "The update failed verification. Check for updates again.";
+"updates.incompatible" = "This update requires Apple Silicon and a compatible version of macOS.";
+"updates.location" = "Can’t replace this copy. Check available space and write access, or install manually from Release Notes.";
+"updates.launchFailed" = "The new version couldn’t start. The previous version has been restored.";
+"updates.recovery" = "Couldn’t restore the previous version automatically. The backup is at %@.";
+"updates.failed" = "Couldn’t check for updates. Try again later.";
+"updates.releases" = "Open GitHub";
+
+/* window */
+"window.delete" = "Delete Tunnel";
+"window.details" = "%@ · Tunnel Details";
+"window.logs" = "%@ · Connection Log";
+"window.settings" = "Chisel Menu Settings";
+
+/* Linux server setup */
+"installer.address" = "Use a private IPv4 address or 127.0.0.1.";
+"installer.checksum" = "The release failed SHA-256 verification.";
+"installer.conflict" = "Chisel and the remote service cannot share the same listening address and port.";
+"installer.docker" = "Docker Engine is unavailable. Install Docker and start the local daemon.";
+"installer.composeFile" = "Compose file saved to {}";
+"installer.compose" = "Install the Docker Compose plugin (docker compose) and try again.";
+"installer.image" = "Checking the Chisel {} image by digest…";
+"installer.containerVerify" = "Container startup or fingerprint verification failed. Check Docker and the listen address.";
+"installer.containerStarted" = "Container {} started on {}:{} with {} rule entries (host networking, restart unless stopped).";
+"installer.cleanup" = "Cleanup was incomplete. Check Docker and {} before retrying.";
+"installer.detect" = "Unable to select a single private address. Specify a listen IP in Chisel Menu.";
+"installer.download" = "Downloading and verifying Chisel {} ({})…";
+"installer.existing" = "{} already exists. Settings are unchanged. Choose another port.";
+"installer.failed" = "Setup failed: {}";
+"installer.platform" = "Run as an administrator on x86_64 or ARM64 Linux.";
+"installer.listener" = "Could not bind {}:{}/{} ({})";
+"installer.port" = "Invalid port.";
+"installer.remote" = "Invalid server permission or forwarding address.";
+"installer.sensitive" = "Copy only the next line into Chisel Menu. It contains a password. Keep it private.";
+"installer.started" = "Started {} on {}:{} with {} rule entries. Startup at boot is enabled.";
+"installer.startup" = "No startup records found for the new service.";
+"installer.systemd" = "Requires systemd 247 or later.";
+"installer.terminal" = "Use a trusted terminal to keep credentials out of logs.";
+"installer.verify" = "Service startup or fingerprint verification failed. Check the system journal.";
+
+/* Client */
+"action.runCopy" = "Copy Run Command";
+"action.runCopied" = "Run command copied";
+"action.stats" = "Log Statistics";
+"action.retry" = "Retry Now";
+"editor.connection" = "Connection";
+"editor.advanced" = "Advanced";
+"state.foreground" = "Foreground only";
+"state.listener" = "Missing listener on %@. See the log for details.";
+"state.exited" = "Client exited. Check the log or reconnect.";
+"rule.count" = "Forwarding rules (%@)";
+"rule.add" = "Add Rule";
+"rule.remove" = "Remove Rule";
+"rule.shared" = "These rules share one connection, authentication and retry policy. Select a rule to edit it.";
+"rule.edit" = "Selected Rule";
+"rule.kind" = "Protocol or Mode";
+"rule.direction" = "Direction";
+"rule.forward" = "Mac → Server";
+"rule.reverse" = "Server → Mac";
+"rule.macTarget" = "Target on Mac side";
+"rule.serverTarget" = "Target on server side";
+"rule.targetPort" = "Target Port";
+"rule.macBind" = "Listen on Mac";
+"rule.serverBind" = "Listen on Server";
+"rule.custom" = "Use a Different Listening Port";
+"rule.listenPort" = "Listening Port";
+"rule.exposed" = "Other devices may be able to use this listener. Check the network and firewall.";
+"rule.reverseHelp" = "The server must allow reverse forwarding (--reverse).";
+"rule.socksHelp" = "The server must allow SOCKS5 (--socks5) and authorize the socks destination.";
+"rule.udpHelp" = "UDP ASSOCIATE requires support on both peers. TCP and UDP use the same listening port.";
+"rule.stdioLimit" = "Only one stdio rule is allowed, in the forward direction.";
+"rule.foreground" = "stdio uses the terminal for the entire connection. Save and copy the run command. Background startup is disabled.";
+"rule.required" = "Add at least one rule with a distinct identifier.";
+"rule.duplicate" = "The listener %@ overlaps another rule.";
+"rule.problem" = "Rule %@ · %@";
+"rule.listenPortError" = "Enter a listening port from 1 to 65535.";
+"rule.targetPortError" = "Enter a target port from 1 to 65535.";
+"rule.bindError" = "Enter a valid listening IP address or host.";
+"rule.targetError" = "Enter a valid target IP address or host.";
+"options.network" = "Proxy and HTTP";
+"options.proxy" = "HTTP or SOCKS5 Proxy";
+"options.query" = "URL Query";
+"options.headers" = "Request headers, one Name: Value per line";
+"options.httpHelp" = "Encode proxy credentials and query values as URLs. Chisel may include URLs in its logs. Keep logs private.";
+"options.invalid" = "Remove control characters from client options.";
+"options.headerError" = "Use one valid HTTP header per line, with a name and a colon.";
+"options.proxyError" = "Enter a valid HTTP or SOCKS5 proxy URL.";
+"options.hostError" = "Check the Host and SNI values.";
+"options.legacy" = "Legacy fingerprint. Use the server’s SHA-256 fingerprint when available.";
+"options.choose" = "Choose a file";
+"options.ca" = "CA Bundle";
+"options.cert" = "Client Certificate";
+"options.key" = "Client Private Key";
+"options.tlsHelp" = "Use HTTPS or WSS. For mutual TLS, select both PEM files.";
+"options.skipVerify" = "Skip TLS Certificate Verification";
+"options.skipWarning" = "Chisel will accept any TLS certificate. Verify the server fingerprint independently.";
+"options.tlsError" = "TLS settings require HTTPS or WSS.";
+"options.pairError" = "Specify both the client certificate and private key.";
+"options.caError" = "Clear the CA bundle or turn on TLS verification.";
+"options.pathError" = "Use an absolute path for each TLS file.";
+"options.retry" = "Keepalive and Retry";
+"options.keepalive" = "Keepalive Interval";
+"options.maxRetry" = "Maximum Retries";
+"options.minDelay" = "Minimum Retry Interval";
+"options.maxDelay" = "Maximum Retry Interval";
+"options.unlimited" = "Unlimited";
+"options.retryHelp" = "Use 250ms, 25s or 1m30s. Set keepalive to 0s to disable it. With a retry limit, the client stays stopped after it exits.";
+"options.durationError" = "Enter a valid duration such as 250ms, 25s or 1m30s.";
+"options.retryError" = "Use a nonnegative retry count or leave it blank for unlimited retries.";
+"options.diagnostics" = "Diagnostics";
+"options.verbose" = "Verbose Logging";
+"options.pid" = "Write chisel.pid";
+"options.pidHelp" = "The PID file is written in this connection’s configuration folder.";
+"options.tuning" = "Client Environment";
+"options.default" = "Default";
+"options.client" = "Chisel Client";
+"options.help" = "Version and Help…";
+"options.envError" = "Check the client setting %@.";
+"options.identity" = "TLS and Server Identity";
+"options.unpinned" = "Allow HTTP or WS without a fingerprint";
+"options.pinWarning" = "Without a fingerprint on HTTP or WS, Chisel cannot verify the server’s identity.";
+"options.tuningHelp" = "Blank fields use the client defaults. Hover over an option for its purpose. Timeout values need units. Sizes are in bytes.";
+"options.WS_TIMEOUT" = "WebSocket handshake timeout";
+"options.SSH_TIMEOUT" = "SSH handshake timeout";
+"options.SSH_WAIT" = "Wait for an active SSH connection";
+"options.PING_TIMEOUT" = "Keepalive reply timeout";
+"options.DIAL_TIMEOUT" = "TCP dial, SOCKS handshake and UDP DNS timeout";
+"options.WS_READ_LIMIT" = "WebSocket message limit in bytes. Zero disables the limit.";
+"options.WS_BUFF_SIZE" = "WebSocket read and write buffer size";
+"options.UDP_MAX_SIZE" = "Maximum UDP packet size";
+"options.UDP_DEADLINE" = "UDP idle deadline";
+"options.UDP_MAX_CONNS" = "Maximum number of UDP flows";
