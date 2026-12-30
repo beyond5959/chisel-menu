@@ -5,9 +5,10 @@
 Chisel Menu lets you access a remote TCP service through a local address on your Mac. Set up a tunnel once, then connect, disconnect, or copy its address from the macOS menu bar.
 
 <p align="center">
-  <a href="./docs/screenshots/menu-en.png"><img src="./docs/screenshots/menu-en.png" width="40%" align="middle" alt="Chisel Menu showing two connected tunnels, their local addresses, and a stopped tunnel"></a>
-  <a href="./docs/screenshots/add-tunnel-en.png"><img src="./docs/screenshots/add-tunnel-en.png" width="26%" align="middle" alt="Add Tunnel with TCP Demo forwarding local port 9000 to remote port 9000"></a>
-  <a href="./docs/screenshots/server-setup-en.png"><img src="./docs/screenshots/server-setup-en.png" width="29%" align="middle" alt="Set Up Chisel Server with Docker selected and remote service port 9000"></a>
+  <a href="./docs/screenshots/menu-en.png"><img src="./docs/screenshots/menu-en.png" width="25%" align="middle" alt="Chisel Menu showing two connected tunnels, their local addresses, and a stopped tunnel"></a>
+  <a href="./docs/screenshots/add-tunnel-en.png"><img src="./docs/screenshots/add-tunnel-en.png" width="16%" align="middle" alt="Add Tunnel with TCP Demo forwarding local port 9000 to remote port 9000"></a>
+  <a href="./docs/screenshots/server-setup-en.png"><img src="./docs/screenshots/server-setup-en.png" width="18%" align="middle" alt="Set Up Chisel Server with Docker selected and remote service port 9000"></a>
+  <a href="./docs/screenshots/settings-en.png"><img src="./docs/screenshots/settings-en.png" width="35%" align="middle" alt="Chisel Menu settings with Manage Tunnels selected and three sample tunnels listed by local address"></a>
 </p>
 
 <details>
@@ -56,10 +57,6 @@ Suppose a TCP service runs on port `9000` on your Chisel server. By default, you
 ## Manage your tunnels
 
 Open **Settings → Manage Tunnels** to see all your local addresses, add or edit a tunnel, or view its log.
-
-<p align="center">
-  <a href="./docs/screenshots/settings-en.png"><img src="./docs/screenshots/settings-en.png" width="560" alt="Chisel Menu settings with Manage Tunnels selected and three sample tunnels listed by local address"></a>
-</p>
 
 - **Stop a tunnel** by clicking **Disconnect**. Quitting Chisel Menu leaves active tunnels running.
 - **Connect automatically** by turning on **Connect at Login** for the tunnels you use regularly.
