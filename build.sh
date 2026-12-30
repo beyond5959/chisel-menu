@@ -20,14 +20,24 @@ copy_localizations() {
 }
 case "$mode" in
   app|test) ;;
+  dmg)
+    # Stage a clean bundle so older builds cannot leave resources in the image.
+    stage=$(mktemp -d .build/dmg.XXXXXX)
+    trap 'rm -rf "$stage"' EXIT
+    app="$stage/ChiselMenu.app"
+    ;;
   preview) app=.build/ChiselMenuMyGo.app; identifier+=.mygo; binary=ChiselMenuMyGo ;;
   job-test) app=.build/ChiselMenuMyGoJobs.app; identifier+=.mygo.jobs ;;
   smoke) app=.build/ChiselMenuMyGoSmoke.app; identifier+=.mygo.smoke; tags=smoke,mygo_nowebview ;;
   client-test) tags+=,fixture ;;
-  *) echo "Usage: $0 [preview|smoke|test|job-test|client-test [server-binary]]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [dmg|preview|smoke|test|job-test|client-test [server-binary]]" >&2; exit 2 ;;
 esac
 version=$(go list -m -f '{{.Version}}' github.com/jpillora/chisel)
 ldflags="-X github.com/jpillora/chisel/share.BuildVersion=${version#v}"
+# Keep symbols for debugging previews and tests.
+if [[ $mode == app || $mode == dmg ]]; then
+  ldflags+=" -s -w"
+fi
 if [[ $mode == test ]]; then
   CHISEL_FIXTURE_DIR="$PWD/.build" go test -tags mygo_nowebview -count=1 -ldflags "$ldflags" ./...
   /usr/bin/python3 -B test/integration/server_setup.py
@@ -58,6 +68,18 @@ go build -trimpath -o ".build/chisel-tool" github.com/jpillora/chisel
 go build -trimpath -tags "$tags" -ldflags "$ldflags" -o "$bundle/MacOS/$binary" "$entry"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
+if [[ $mode == dmg ]]; then
+  app_version=$(plutil -extract CFBundleShortVersionString raw "$bundle/Info.plist")
+  image="ChiselMenu-$app_version-macOS-$(go env GOARCH).dmg"
+  ln -s /Applications "$stage/Applications"
+  cp LICENSE "$stage/LICENSE.txt"
+  mkdir -p dist
+  hdiutil create -quiet -ov -volname "Chisel Menu $app_version" -fs HFS+ -format ULMO -srcfolder "$stage" "dist/$image"
+  hdiutil verify -quiet "dist/$image"
+  (cd dist && shasum -a 256 "$image" > "$image.sha256")
+  echo "Built dist/$image and dist/$image.sha256"
+  exit
+fi
 echo "Built $app"
 if [[ $mode == job-test ]]; then
   go build -tags "$tags,fixture" -ldflags "$ldflags" -o .build/job-fixture "$fixture"

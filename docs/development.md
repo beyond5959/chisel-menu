@@ -2,10 +2,13 @@
 
 在 macOS 上安装 Go，在仓库根目录运行 `./build.sh` 或 `make build`。脚本以 `CGO_ENABLED=0` 编译应用，用系统自带的 `plutil` 和 `codesign` 打包签名。输出文件位于 `.build/ChiselMenu.app`。
 
+`make build` 和 `make dmg` 使用 Go 链接参数 `-s -w` 移除符号表和调试信息。需要调试时可用 `make preview` 保留这些信息。
+
 ## 常用命令
 
 | 命令 | 用途 |
 | --- | --- |
+| `make dmg` | 在干净的临时目录构建应用，使用 LZMA（ULMO）压缩，在 `dist/` 生成 DMG 和对应的 `.sha256` 校验文件 |
 | `make preview` | 生成使用独立配置和任务标识的 `.build/ChiselMenuMyGo.app` |
 | `make test` | 运行 Go 测试，生成并验证服务器安装脚本 |
 | `make client-test` | 用本机回环服务验证内置 Chisel 客户端 |

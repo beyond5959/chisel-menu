@@ -1,12 +1,12 @@
 export CGO_ENABLED := 0
 check_tags := mygo_nowebview,fixture,smoke
 
-.PHONY: build preview test client-test job-test smoke-test relaunch-test fmt vet lint
+.PHONY: build dmg preview test client-test job-test smoke-test relaunch-test fmt vet lint
 
 build:
 	./build.sh
 
-preview test client-test job-test:
+dmg preview test client-test job-test:
 	./build.sh $@
 
 smoke-test:
