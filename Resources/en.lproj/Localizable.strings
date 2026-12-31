@@ -382,3 +382,28 @@
 "options.UDP_MAX_SIZE" = "Maximum UDP packet size";
 "options.UDP_DEADLINE" = "UDP idle deadline";
 "options.UDP_MAX_CONNS" = "Maximum number of UDP flows";
+
+/* Native Chisel commands */
+"command.paste" = "Paste Command…";
+"command.import" = "Import Chisel Command";
+"command.review" = "Import replaces the connection, rules and advanced options in this draft. Nothing runs or changes on disk until you save.";
+"command.noAuth" = "This command has no authentication. Importing will clear the credentials in the form.";
+"command.example" = "Copy one command, then paste again. For example";
+"command.again" = "Paste Again";
+"command.apply" = "Import into Form";
+"command.syntax" = "Copy one complete chisel client command. Shell operators, variable expansion and masked values are not supported.";
+"command.auth" = "Provide the username and password together as user:password.";
+"command.option" = "Unsupported option or environment variable. Place client options before the server address.";
+"command.rule" = "Check the address, ports and protocol of forwarding rule %@.";
+"command.title" = "Client Command";
+"command.masked" = "Sensitive values hidden";
+"command.hidden" = "Show secrets";
+"command.visible" = "Hide secrets";
+"command.copyMasked" = "Copy Masked";
+"command.copy" = "Copy Command";
+"command.copied" = "Copied";
+"command.incomplete" = "Enter a valid server address, forwarding rules and client options to preview the command.";
+"command.reveal" = "Show the full command?";
+"command.warning" = "Passwords, tokens and other private values will be visible and included when you copy the command. Pasting it into a terminal may save them in shell history.";
+"command.show" = "Show Full Command";
+"command.password" = "Enter the password again to show the full command.";

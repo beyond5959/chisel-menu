@@ -78,6 +78,7 @@ import Darwin
         precondition(!store.exists(dir))
         try store.setAppLogin(true); precondition(store.exists(store.appLogin))
         try store.setAppLogin(false); precondition(!store.exists(store.appLogin))
+        try testCommands(temp.appendingPathComponent("commands"))
         try testClient(temp.appendingPathComponent("client"))
         try testLocalization()
         testAppearance()

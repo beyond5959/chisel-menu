@@ -66,6 +66,9 @@ struct Details: View {
                     }
                 }
             }.formStyle(.grouped)
+            Divider()
+            CommandPreview(profile:p,password:"",original:p,store:model.store)
+                .padding(.horizontal,20).padding(.vertical,10)
             Footer(model) {
                 if p.foreground {
                     Button(L("action.runCopy")) { model.copyCommand(p) }
@@ -80,7 +83,7 @@ struct Details: View {
                 }
                 Button(L("action.done")){model.done()}.keyboardShortcut(.defaultAction)
             }
-        }.frame(minWidth:500,idealWidth:560,minHeight:350,idealHeight:460)
+        }.frame(minWidth:500,idealWidth:560,minHeight:420,idealHeight:610)
     }
 }
 

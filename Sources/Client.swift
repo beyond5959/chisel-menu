@@ -162,7 +162,7 @@ struct Listener: Equatable {
 }
 
 // Proxy URLs and request headers can contain credentials. The store keeps them
-// out of profile.json, LaunchAgents, and copyable commands.
+// out of profile.json and LaunchAgents. Command previews redact them by default.
 struct HTTPOptions: Codable, Equatable {
     var proxy = ""
     var headers = ""

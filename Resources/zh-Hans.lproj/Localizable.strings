@@ -382,3 +382,28 @@
 "options.UDP_MAX_SIZE" = "UDP 包大小上限";
 "options.UDP_DEADLINE" = "UDP 空闲超时";
 "options.UDP_MAX_CONNS" = "UDP 并发流数上限";
+
+/* Native Chisel commands */
+"command.paste" = "粘贴命令…";
+"command.import" = "导入 Chisel 命令";
+"command.review" = "导入会替换当前表单中的连接、转发规则和高级选项。保存前不会执行命令或更改已保存的隧道。";
+"command.noAuth" = "这条命令不包含认证信息，导入后表单中的凭据将被清空。";
+"command.example" = "请复制一条完整命令，再点击「重新粘贴」。示例";
+"command.again" = "重新粘贴";
+"command.apply" = "导入到表单";
+"command.syntax" = "请复制一条完整的 chisel client 命令。不支持 Shell 操作符、变量展开或已脱敏的值。";
+"command.auth" = "请按「用户名:密码」的格式提供完整的认证信息。";
+"command.option" = "存在不支持的选项或环境变量。请将客户端选项放在服务地址之前。";
+"command.rule" = "请检查第 %@ 条转发规则的地址、端口和协议。";
+"command.title" = "等效命令";
+"command.masked" = "已隐藏敏感信息";
+"command.hidden" = "显示敏感信息";
+"command.visible" = "隐藏敏感信息";
+"command.copyMasked" = "复制脱敏命令";
+"command.copy" = "复制命令";
+"command.copied" = "已复制";
+"command.incomplete" = "填写有效的服务地址、转发规则和客户端选项后，即可预览命令。";
+"command.reveal" = "显示完整命令？";
+"command.warning" = "密码、令牌等敏感信息会显示在命令中，复制时也会写入剪贴板。粘贴到终端后，敏感信息可能保留在命令历史中。";
+"command.show" = "显示完整命令";
+"command.password" = "请重新输入密码，再查看完整命令。";

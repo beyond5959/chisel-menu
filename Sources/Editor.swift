@@ -8,6 +8,7 @@ struct Editor: View {
     @ViewState private var password = ""
     @ViewState private var connect = true
     @ViewState private var removeAuth = false
+    @ViewState private var showingImport = false
     @ViewState private var showingSetup = false
     @ViewState private var setup: ServerSetup
     @ViewState private var customLocal: Set<UUID>
@@ -136,11 +137,16 @@ struct Editor: View {
 
     var body: some View {
         VStack(spacing:0) {
-            Picker("",selection:$tab) {
-                Text(L("editor.connection")).tag(0)
-                Text(L("rule.count",String(draft.rules.count))).tag(1)
-                Text(L("editor.advanced")).tag(2)
-            }.labelsHidden().pickerStyle(.segmented).padding(.horizontal,20).padding(.vertical,12)
+            HStack(spacing:14) {
+                Picker("",selection:$tab) {
+                    Text(L("editor.connection")).tag(0)
+                    Text(L("rule.count",String(draft.rules.count))).tag(1)
+                    Text(L("editor.advanced")).tag(2)
+                }.labelsHidden().pickerStyle(.segmented)
+                Button { showingImport = true } label: {
+                    Label(L("command.paste"),systemImage:"doc.on.clipboard")
+                }
+            }.padding(.horizontal,20).padding(.vertical,12)
             Divider()
             Form {
                 switch tab {
@@ -153,14 +159,30 @@ struct Editor: View {
                 Label(L("rule.foreground"),systemImage:"terminal").font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal:false,vertical:true).padding(.horizontal,20).padding(.bottom,12)
             }
+            Divider()
+            CommandPreview(profile:resolved,password:password,original:original,store:model.store)
+                .padding(.horizontal,20).padding(.vertical,10)
             Footer(model) {
                 Button(L("action.cancel")){model.done()}.keyboardShortcut(.cancelAction)
                 Button(existing ? L("action.saveChanges") : (connect && !draft.foreground ? L("action.saveConnect") : L("action.save")),
                        action:save).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                     .disabled(dropsAuth && !removeAuth)
             }
-        }.disabled(busy).frame(minWidth:520,idealWidth:580,minHeight:460,idealHeight:630)
+        }.disabled(busy).frame(minWidth:520,idealWidth:580,minHeight:520,idealHeight:700)
             .onChange(of:dropsAuth) { _,_ in removeAuth = false }
+            .sheet(isPresented:$showingImport) {
+                CommandImport(draft:draft,others:model.items) { command in
+                    draft = command.profile
+                    password = command.password
+                    customLocal = draft.customPorts
+                    selected = draft.rules.first?.id
+                    setup = ServerSetup(draft)
+                    imported = nil
+                    removeAuth = false
+                    tab = 0
+                    model.error = ""
+                }
+            }
             .sheet(isPresented:$showingSetup) {
                 SetupPanel(setup:$setup,draft:$draft,password:$password,imported:$imported,
                            linkedPort:setup.rules.first.map { !customLocal.contains($0.id) } ?? false) { tab = 1 }
@@ -219,6 +241,13 @@ private struct RuleFields: View {
 private struct AdvancedFields: View {
     @Binding var options: ClientOptions
     @Binding var http: HTTPOptions
+    @ViewState private var hidden: Bool
+
+    init(options: Binding<ClientOptions>, http: Binding<HTTPOptions>) {
+        _options = options
+        _http = http
+        _hidden = State(initialValue:http.wrappedValue.hasPrivateValues || !options.wrappedValue.key.isEmpty)
+    }
 
     private func file(_ title: String, _ path: Binding<String>) -> some View {
         HStack {
@@ -233,20 +262,36 @@ private struct AdvancedFields: View {
     }
     var body: some View {
         Section {
-            TextField(L("options.proxy"),text:$http.proxy,prompt:Text(verbatim:"http://proxy.example:8080"))
             TextField("Host",text:$options.hostname,prompt:Text("gateway.example.com"))
-            TextField(L("options.query"),text:$http.query,prompt:Text("key=value"))
-            VStack(alignment:.leading,spacing:5) {
-                Text(L("options.headers"))
-                TextEditor(text:$http.headers).font(.system(.body,design:.monospaced))
-                    .frame(minHeight:64).border(.quaternary)
+            if hidden {
+                LabeledContent(L("options.proxy"),value:http.proxy.isEmpty ? "—" : ClientCommand.mask)
+                LabeledContent(L("options.query"),value:http.query.isEmpty ? "—" : ClientCommand.mask)
+                LabeledContent(L("options.headers"),value:http.headers.isEmpty ? "—" : ClientCommand.mask)
+            } else {
+                TextField(L("options.proxy"),text:$http.proxy,prompt:Text(verbatim:"http://proxy.example:8080"))
+                TextField(L("options.query"),text:$http.query,prompt:Text("key=value"))
+                VStack(alignment:.leading,spacing:5) {
+                    Text(L("options.headers"))
+                    TextEditor(text:$http.headers).font(.system(.body,design:.monospaced))
+                        .frame(minHeight:64).border(.quaternary)
+                }
             }
-        } header: { Text(L("options.network")) } footer: { Text(L("options.httpHelp")) }
+        } header: {
+            HStack {
+                Text(L("options.network"))
+                Spacer()
+                if http.hasPrivateValues || !options.key.isEmpty {
+                    Button(L(hidden ? "command.hidden" : "command.visible")) { hidden.toggle() }.buttonStyle(.link)
+                }
+            }
+        } footer: { Text(L("options.httpHelp")) }
         Section {
             TextField("SNI",text:$options.sni,prompt:Text("tls.example.com"))
             file("options.ca",$options.ca)
             file("options.cert",$options.cert)
-            file("options.key",$options.key)
+            if hidden {
+                LabeledContent(L("options.key"),value:options.key.isEmpty ? "—" : ClientCommand.mask)
+            } else { file("options.key",$options.key) }
             Toggle(L("options.skipVerify"),isOn:$options.skipVerify)
             Toggle(L("options.unpinned"),isOn:$options.allowUnpinned)
         } header: { Text(L("options.identity")) } footer: {

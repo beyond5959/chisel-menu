@@ -22,8 +22,8 @@ fi
 if [[ "${1-}" == "test" ]]; then
   copy_localizations .build
   cp Resources/setup-*.py .build/
-  swiftc "${flags[@]}" "${core[@]}" Sources/Appearance.swift Sources/ServerSetup.swift Sources/Updates.swift Sources/UpdateInstaller.swift \
-    Tests/UpdateTests.swift Tests/LocalizationTests.swift Tests/ServerSetupTests.swift Tests/CoreTests.swift Tests/ProfileTests.swift Tests/ClientTests.swift -o .build/test
+  swiftc "${flags[@]}" "${core[@]}" Sources/ClientCommand.swift Sources/CommandClipboard.swift Sources/Appearance.swift Sources/ServerSetup.swift Sources/Updates.swift Sources/UpdateInstaller.swift \
+    Tests/CommandTests.swift Tests/UpdateTests.swift Tests/LocalizationTests.swift Tests/ServerSetupTests.swift Tests/CoreTests.swift Tests/ProfileTests.swift Tests/ClientTests.swift -o .build/test
   .build/test
   /usr/bin/python3 -B Tests/server_setup.py
   exit
