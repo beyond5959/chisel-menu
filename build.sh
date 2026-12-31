@@ -1,8 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-app=.build/ChiselMenu.app
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" .build/Modules
+mkdir -p .build/Modules
 flags=(-swift-version 5 -target "$(uname -m)-apple-macosx14.0" -module-cache-path .build/Modules)
 copy_localizations() {
   for name in en zh-Hans; do
@@ -29,6 +28,14 @@ if [[ "${1-}" == "test" ]]; then
   /usr/bin/python3 -B Tests/server_setup.py
   exit
 fi
+app=.build/ChiselMenu.app
+if [[ "${1-}" == dmg ]]; then
+  # Stage a fresh bundle so stale resources cannot leak into a release.
+  work=$(mktemp -d "$PWD/.build/dmg.XXXXXXXX")
+  trap 'rm -rf "$work"' EXIT
+  app="$work/volume/ChiselMenu.app"
+fi
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 plutil -lint Info.plist
 cp Info.plist "$app/Contents/Info.plist"
 if [[ ! -f .build/AppIcon.icns || Tools/Icon.swift -nt .build/AppIcon.icns ]]; then
@@ -41,4 +48,26 @@ cp Resources/setup-*.py .build/AppIcon.icns "$app/Contents/Resources/"
 swiftc "${flags[@]}" Sources/*.swift -o "$app/Contents/MacOS/ChiselMenu"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-echo "Built $app"
+if [[ "${1-}" != dmg ]]; then
+  echo "Built $app"
+  exit 0
+fi
+
+if [[ "$(lipo -archs "$app/Contents/MacOS/ChiselMenu")" != arm64 ]]; then
+  echo "Build the release DMG on Apple Silicon (arm64)." >&2
+  exit 1
+fi
+version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+file="ChiselMenu-$version-macOS-arm64.dmg"
+out=".build/releases/v$version"
+ln -s /Applications "$work/volume/Applications"
+cp LICENSE "$work/volume/LICENSE.txt"
+sed "s/@VERSION@/$version/g" Tools/StartHere.html > "$work/volume/Start Here.html"
+
+hdiutil create -quiet -format ULMO -fs HFS+ -volname "Chisel Menu $version" \
+  -srcfolder "$work/volume" "$work/$file"
+hdiutil verify -quiet "$work/$file"
+(cd "$work" && shasum -a 256 "$file" > "$file.sha256")
+mkdir -p "$out"
+mv "$work/$file" "$work/$file.sha256" "$out/"
+echo "Built $out/$file (LZMA) and $file.sha256"
