@@ -18,6 +18,11 @@ extension String {
     }
 }
 
+enum AppIdentity {
+    static let namespace = "net.three2four1"
+    static let bundleID = namespace + ".chisel-menu"
+}
+
 struct Profile: Codable, Identifiable, Equatable {
     static let defaultRemotePort = "9000"
     static func newTunnel() -> Self { Profile(port:defaultRemotePort) }
@@ -58,7 +63,7 @@ struct Profile: Codable, Identifiable, Equatable {
     }
 
     var validID: Bool { UUID(uuidString:id)?.uuidString.lowercased() == id }
-    var label: String { "net.myones.chisel.tunnel.\(id)" }
+    var label: String { AppIdentity.namespace + ".chisel.tunnel." + id }
     var foreground: Bool { rules.contains { $0.kind.stdio } }
     var listeners: [Listener] { rules.filter { !$0.reverse }.flatMap(\.listeners) }
     var summary: String {
@@ -248,10 +253,14 @@ struct Store {
     let executable: URL
     let files = FileManager.default
     let domain = "gui/\(getuid())"
-    let appID = "net.myones.chisel-menu"
+    let appID = AppIdentity.bundleID
     var agents: URL { home.appendingPathComponent("Library/LaunchAgents") }
     var root: URL { home.appendingPathComponent("Library/Application Support/ChiselMenu/Tunnels") }
-    var appLogin: URL { agents.appendingPathComponent(appID+".plist") }
+    private var loginArguments: [String] {
+        let app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return ["/usr/bin/open","-gj",app.path]
+    }
+    var appLogin: URL { agent(in:agents,label:appID,arguments:loginArguments) }
     var chisel: String { home.appendingPathComponent(".local/bin/chisel").path }
     init(home: URL = FileManager.default.homeDirectoryForCurrentUser,
          executable: URL = Bundle.main.executableURL!) {
@@ -260,8 +269,27 @@ struct Store {
     }
     func folder(_ t: Profile) -> URL { root.appendingPathComponent(t.id) }
     func logURL(_ t: Profile) -> URL { folder(t).appendingPathComponent("client.log") }
+    // Installed jobs keep their launchd label while connected. Recognize an
+    // older namespace only for this exact application and worker invocation.
+    private func agent(in directory: URL, label: String, arguments: [String]) -> URL {
+        let current = directory.appendingPathComponent(label + ".plist")
+        guard !exists(current), let names = try? files.contentsOfDirectory(atPath:directory.path) else { return current }
+        let suffix = label.dropFirst(AppIdentity.namespace.count) + ".plist"
+        for name in names where name.hasPrefix("net.") && name.hasSuffix(suffix) {
+            let url = directory.appendingPathComponent(name)
+            guard (try? checkPrivate(url)) != nil, let data = try? Data(contentsOf:url),
+                  let job = try? PropertyListSerialization.propertyList(from:data,format:nil) as? [String:Any],
+                  job["Label"] as? String == url.deletingPathExtension().lastPathComponent,
+                  job["ProgramArguments"] as? [String] == arguments else { continue }
+            return url
+        }
+        return current
+    }
     func plist(_ t: Profile) -> URL {
-        (t.login ? agents : folder(t)).appendingPathComponent(t.label + ".plist")
+        agent(in:t.login ? agents : folder(t),label:t.label,arguments:[executable.path,"--worker",t.id])
+    }
+    func service(_ t: Profile) -> String {
+        domain + "/" + plist(t).deletingPathExtension().lastPathComponent
     }
     func metadata(_ t: Profile) -> URL { folder(t).appendingPathComponent("profile.json") }
     func authFile(_ t: Profile) -> URL { folder(t).appendingPathComponent("client.auth") }
@@ -336,7 +364,7 @@ extension Store {
         if r.code != 0 { throw Problem(L("error.launchctl", args[0], String(r.body.clean.prefix(300)))) }
     }
 
-    func job(_ t: Profile) throws -> Output { try launch(["print",domain+"/"+t.label]) }
+    func job(_ t: Profile) throws -> Output { try launch(["print",service(t)]) }
     func snapshot(_ t: Profile) -> Snapshot {
         if t.foreground { return Snapshot(state:.foreground,note:L("rule.foreground")) }
         do {
@@ -362,7 +390,7 @@ extension Store {
         guard !t.foreground else { throw Problem(L("rule.foreground")) }
         try checkExecutable(t)
         if try isLoaded(t) {
-            if t.options.limited { try requireLaunch(["kickstart",domain+"/"+t.label]) }
+            if t.options.limited { try requireLaunch(["kickstart",service(t)]) }
             return
         }
         if let busy = t.listeners.first(where:{ !$0.available() }) { throw Problem(L("error.occupied",busy.description)) }
@@ -380,7 +408,7 @@ extension Store {
     }
     enum ClientSignal: String { case retry = "SIGHUP", stats = "SIGUSR2" }
     func signal(_ t: Profile, _ signal: ClientSignal) throws {
-        try requireLaunch(["kill",signal.rawValue,domain+"/"+t.label])
+        try requireLaunch(["kill",signal.rawValue,service(t)])
     }
     func foregroundCommand(_ t: Profile) -> String {
         let quoted = executable.path.replacingOccurrences(of:"'",with:"'\\''")
@@ -388,7 +416,7 @@ extension Store {
     }
     func stop(_ t: Profile) throws {
         guard try isLoaded(t) else { return }
-        try requireLaunch(["bootout",domain+"/"+t.label])
+        try requireLaunch(["bootout",service(t)])
         for _ in 0..<35 {
             if try !isLoaded(t) { return }
             Thread.sleep(forTimeInterval:0.08)
@@ -417,18 +445,20 @@ extension Store {
     func plistData(_ object: [String:Any]) throws -> Data {
         try PropertyListSerialization.data(fromPropertyList:object,format:.xml,options:0)
     }
-    func jobData(_ t: Profile) throws -> Data {
-        try plistData(["Label":t.label, "ProgramArguments":[executable.path,"--worker",t.id],
+    func jobData(_ t: Profile, label: String? = nil) throws -> Data {
+        try plistData(["Label":label ?? t.label, "ProgramArguments":[executable.path,"--worker",t.id],
                        "RunAtLoad":true, "KeepAlive": !t.options.limited, "ProcessType":"Background",
                        "ThrottleInterval":12,"Umask":0o077,
                        "StandardOutPath":logURL(t).path,"StandardErrorPath":logURL(t).path])
     }
     func setAppLogin(_ on: Bool) throws {
-        guard on else { try removeIfPresent(appLogin); return }
+        let previous = appLogin
+        guard on else { try removeIfPresent(previous); return }
         try mkdir(agents)
-        let path = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().path
-        try write(plistData(["Label":appID, "ProgramArguments":["/usr/bin/open","-gj",path],
-                             "RunAtLoad":true,"LimitLoadToSessionType":"Aqua"]), to:appLogin)
+        let current = agents.appendingPathComponent(appID + ".plist")
+        try write(plistData(["Label":appID, "ProgramArguments":loginArguments,
+                             "RunAtLoad":true,"LimitLoadToSessionType":"Aqua"]), to:current)
+        if previous != current { try removeIfPresent(previous) }
     }
 
     // All edits run on the serial controller queue. Preserve the old files until the job loads.
@@ -456,10 +486,16 @@ extension Store {
             try write(JSONEncoder().encode(ProfileRecord(t)),to:json)
             return
         }
-        let paths = Set([auth,json,httpFile(t),plist(t),old.map(plist) ?? plist(t)])
+        // A login-only edit moves the plist without replacing the running job.
+        // New and re-created jobs use the current namespace.
+        let previous = old.map(plist)
+        let keepLabel = loaded && !replaceJob
+        let label = keepLabel ? (previous?.deletingPathExtension().lastPathComponent ?? t.label) : t.label
+        let destination = (t.login ? agents : dir).appendingPathComponent(label + ".plist")
+        let paths = Set([auth,json,httpFile(t),destination,previous ?? destination])
         var before:[URL:Data] = [:]
         for url in paths where exists(url) { before[url] = try Data(contentsOf:url) }
-        let jobFile = try jobData(t)
+        let jobFile = try jobData(t,label:label)
         let record = ProfileRecord(t)
         let config = try JSONEncoder().encode(record)
         try mkdir(agents)
@@ -472,9 +508,9 @@ extension Store {
             if record.hasHTTP { try write(JSONEncoder().encode(t.http),to:httpFile(t)) }
             else { try removeIfPresent(httpFile(t)) }
             try write(config,to:json)
-            if let old, plist(old) != plist(t) { try removeIfPresent(plist(old)) }
-            if t.foreground { try removeIfPresent(plist(t)) }
-            else { try write(jobFile,to:plist(t)) }
+            if let previous, previous != destination { try removeIfPresent(previous) }
+            if t.foreground { try removeIfPresent(destination) }
+            else { try write(jobFile,to:destination) }
             if !t.foreground && ((replaceJob && wasLive) || (connect && !wasLive)) {
                 for _ in 0..<20 {
                     if t.listeners.allSatisfy({ $0.available() }) { break }

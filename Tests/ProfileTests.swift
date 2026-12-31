@@ -2,6 +2,10 @@ import Foundation
 
 func testProfiles(_ home: URL) throws {
     let store = Store(home:home)
+    let info = try Data(contentsOf:URL(fileURLWithPath:"Info.plist"))
+    let bundle = try PropertyListSerialization.propertyList(from:info,format:nil) as! [String:Any]
+    precondition(store.appID == "net.three2four1.chisel-menu" && bundle["CFBundleIdentifier"] as? String == store.appID)
+    try testAgentLabels(Store(home:home.appendingPathComponent("agent-tests")))
     func rejects(_ action: () throws -> Void) {
         do { try action(); fatalError("Unexpected success") } catch {}
     }
@@ -22,7 +26,7 @@ func testProfiles(_ home: URL) throws {
         try store.save(t,password:secret,connect:false,editing:nil)
         let folder = store.root.appendingPathComponent(t.id)
         let plist = (t.login ? store.agents : folder).appendingPathComponent(t.label + ".plist")
-        precondition(t.validID && t.label == "net.myones.chisel.tunnel." + t.id)
+        precondition(t.validID && t.label == "net.three2four1.chisel.tunnel." + t.id)
         precondition(store.folder(t).path == folder.path && store.plist(t).path == plist.path)
         let job = try PropertyListSerialization.propertyList(from:Data(contentsOf:plist),format:nil) as! [String:Any]
         precondition(job["Label"] as? String == t.label)
@@ -80,4 +84,41 @@ func testProfiles(_ home: URL) throws {
         }
     }
     print("PASS: UUID profiles, independent jobs, credential retention, rollback and deletion")
+}
+
+// Model an in-place upgrade without ever loading or stopping a real service.
+private func testAgentLabels(_ store: Store) throws {
+    func moveJob(_ url: URL, to label: String) throws -> URL {
+        let data = try Data(contentsOf:url)
+        var job = try PropertyListSerialization.propertyList(from:data,format:nil) as! [String:Any]
+        job["Label"] = label
+        let legacy = url.deletingLastPathComponent().appendingPathComponent(label + ".plist")
+        try store.write(store.plistData(job),to:legacy)
+        try store.removeIfPresent(url)
+        return legacy
+    }
+    try store.setAppLogin(true)
+    let current = store.appLogin
+    precondition(current.lastPathComponent == store.appID + ".plist")
+    let prior = try moveJob(current,to:"net.previous.chisel-menu")
+    precondition(store.appLogin == prior)
+    try store.setAppLogin(false)
+    precondition(!store.exists(prior))
+    try store.setAppLogin(true)
+    precondition(store.exists(current))
+
+    let t = Profile(name:"Example",server:"https://example.test",local:"9100",port:"80")
+    let label = "net.previous.chisel.tunnel." + t.id
+    let canonical = store.plist(t)
+    try store.write(store.jobData(t),to:canonical)
+    let previous = try moveJob(canonical,to:label)
+    precondition(store.plist(t) == previous && store.service(t) == store.domain + "/" + label)
+    let other = Store(home:store.home,executable:store.home.appendingPathComponent("other"))
+    precondition(other.plist(t) == canonical)
+    try store.write(store.jobData(t),to:canonical)
+    precondition(store.plist(t) == canonical && store.service(t) == store.domain + "/" + t.label)
+    try store.removeIfPresent(canonical)
+    try store.write(store.jobData(t),to:previous)
+    precondition(store.plist(t) == canonical)
+    print("PASS: application identity, launch agent matching, namespace precedence and login toggle")
 }

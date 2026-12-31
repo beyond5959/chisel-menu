@@ -25,7 +25,7 @@ struct UpdateInstaller {
     let target: URL
     let current: String
     private let files = FileManager.default
-    private static let identifier = "net.myones.chisel-menu"
+    private static let identifier = AppIdentity.bundleID
 
     init(target: URL = Bundle.main.bundleURL, current: String = Updates.installed) {
         self.target = target
